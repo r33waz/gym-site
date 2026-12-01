@@ -1,9 +1,64 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import LanguageTrans from "@/components/common/LanguageTrans";
 import { getTextByLanguage } from "@/i18n/i18n";
+import { useForm } from "react-hook-form";
+import type { LoginFormValues } from "../types";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { loginSchema } from "../schema";
+import type { FieldConfig } from "@/components/form/types";
+import { DynamicForm } from "@/components/form/DynamicForm";
+import { useTranslation } from "react-i18next";
 
 const Login = () => {
+  const navigate = useNavigate();
+
+  const { t } = useTranslation();
+
+  const loginForm = useForm<LoginFormValues>({
+    resolver: yupResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  const loginFormConfig: FieldConfig<LoginFormValues>[] = [
+    {
+      name: "email",
+      label: getTextByLanguage("Email", "इमेल"),
+      type: "text",
+      placeholder: getTextByLanguage(
+        "Enter your email",
+        "आफ्नो इमेल प्रविष्ट गर्नुहोस्",
+      ),
+      colSpan: 3,
+    },
+    {
+      name: "password",
+      label: getTextByLanguage("Password", "पासवर्ड"),
+      type: "password",
+      placeholder: getTextByLanguage(
+        "Enter your password",
+        "आफ्नो पासवर्ड प्रविष्ट गर्नुहोस्",
+      ),
+      colSpan: 3,
+    },
+  ];
+
+  const handleLogin = async (data: LoginFormValues) => {
+    try {
+      console.log("Login payload:", data);
+
+      // TODO: Call your login mutation here.
+      // await loginMutation.mutateAsync(data);
+
+      navigate("/dashboard");
+    } catch (error) {
+      console.error("Login failed:", error);
+    }
+  };
+
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-background">
       <div className="hidden lg:flex bg-primary p-12 xl:p-16 flex-col justify-center">
@@ -79,7 +134,16 @@ const Login = () => {
               <LanguageTrans />
             </div>
 
-            <div className="mt-7"></div>
+            <div className="mt-7">
+              <DynamicForm
+                config={loginFormConfig}
+                form={loginForm}
+                onSubmit={handleLogin}
+                submitButtonText={getTextByLanguage("Login", "लगइन")}
+                loading={false}
+                btnclass="w-full"
+              />
+            </div>
 
             <div className="mt-5 flex justify-end">
               <Link

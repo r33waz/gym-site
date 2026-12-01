@@ -3,25 +3,26 @@ import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "./context/themeContext.tsx";
 import "./index.css";
 import { Toaster } from "react-hot-toast";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { RouterProvider } from "react-router-dom";
+import { BrowserRouter, RouterProvider } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext.tsx";
-import { router } from "./routes/index.tsx";
 import { I18nextProvider } from "react-i18next";
 import i18n from "./i18n/i18n.ts";
 import { QueryProvider } from "./provider/query-provider.tsx";
+import App from "./App.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <I18nextProvider i18n={i18n} defaultNS={"common"}>
-      <QueryProvider>
-        <ThemeProvider>
-          <AuthProvider>
-            <RouterProvider router={router} />
-          </AuthProvider>
-          <Toaster position="top-right" reverseOrder={false} gutter={8} />
-        </ThemeProvider>
-      </QueryProvider>
+      <BrowserRouter>
+        <QueryProvider>
+          <ThemeProvider>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+            <Toaster position="top-right" reverseOrder={false} gutter={8} />
+          </ThemeProvider>
+        </QueryProvider>
+      </BrowserRouter>
     </I18nextProvider>
   </StrictMode>,
 );

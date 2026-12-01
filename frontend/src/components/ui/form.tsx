@@ -112,6 +112,7 @@ function FormControl({ ...props }: React.ComponentProps<typeof Slot.Root>) {
   return (
     <Slot.Root
       data-slot="form-control"
+      
       id={formItemId}
       aria-describedby={
         !error
@@ -150,7 +151,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="form-message"
       id={formMessageId}
-      className={cn("text-sm text-destructive", className)}
+      className={cn("text-xs text-destructive", className)}
       {...props}
     >
       {t(body as string)}

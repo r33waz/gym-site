@@ -1,17 +1,25 @@
 import type { ReactNode } from "react";
 
-// Defines the route access type.
-export type RouteAccess = "public" | "private";
+export type RouteAccess = "guest" | "private" | "public";
 
-// Defines the common route configuration.
-export interface AppRoute {
-  path?: string;
-  index?: boolean;
+interface BaseAppRoute {
   element: ReactNode;
   access?: RouteAccess;
   privilegeScreen?: string[];
+}
+
+export interface AppIndexRoute extends BaseAppRoute {
+  index: true;
+  path?: never;
+  children?: never;
+}
+
+export interface AppPathRoute extends BaseAppRoute {
+  index?: false;
+  path: string;
   children?: AppRoute[];
 }
 
-// Creates a type-safe route configuration.
-export const createRoute = (route: AppRoute): AppRoute => route;
+export type AppRoute = AppIndexRoute | AppPathRoute;
+
+export const createRoute = <T extends AppRoute>(route: T): T => route;

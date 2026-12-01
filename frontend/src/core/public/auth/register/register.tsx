@@ -13,11 +13,6 @@ import type { FieldConfig } from "@/components/form/types";
 import { DynamicForm } from "@/components/form/DynamicForm";
 
 const RegisterForm = () => {
- 
-
-
-
-
   return (
     <div className="fixed inset-0 z-50 grid lg:grid-cols-2 bg-background overflow-y-auto">
       <div className="hidden lg:flex bg-primary p-10 flex-col justify-center">

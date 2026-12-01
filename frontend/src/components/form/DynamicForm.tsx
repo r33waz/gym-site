@@ -1,10 +1,5 @@
 import * as React from "react";
-import {
-  type ControllerRenderProps,
-  type FieldValues,
-  type Path,
-  type UseFormReturn,
-} from "react-hook-form";
+import { type FieldValues, type UseFormReturn } from "react-hook-form";
 
 import {
   Form,
@@ -16,14 +11,14 @@ import {
 } from "@/components/ui/form";
 
 import { Button, type ButtonProps } from "@/components/ui/button";
-
 import { cn } from "@/lib/utils";
 
 import type { FieldConfig } from "./types";
 import { FormFieldsRenderer } from "./FieldRenderer";
 
 interface DynamicFormProps<T extends FieldValues> {
-  config: FieldConfig[];
+  // Use the same form type to validate field names.
+  config: FieldConfig<T>[];
   form: UseFormReturn<T>;
   onSubmit: (data: T) => void | Promise<void>;
   submitButtonText?: string;
@@ -63,41 +58,40 @@ export function DynamicForm<T extends FieldValues>({
         className="flex flex-col gap-6 w-full mx-auto"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-5">
-          {config.map((field, index) => {
-            const spanClass = FULL_WIDTH_TYPES.has(field.type)
-              ? "sm:col-span-2 lg:col-span-3"
-              : COL_SPAN_CLASSES[field.colSpan ?? 1];
+          {config
+            .filter((feild) => !feild.hidden)
+            .map((field, index) => {
+              const spanClass = FULL_WIDTH_TYPES.has(field.type)
+                ? "sm:col-span-2 lg:col-span-3"
+                : COL_SPAN_CLASSES[field.colSpan ?? 1];
 
-            return (
-              <FormField
-                key={`${field.name}-${index}`}
-                control={form.control}
-                name={field.name as Path<T>}
-                disabled={field.disable}
-                render={({ field: renderProps }) => (
-                  <FormItem className={cn("flex flex-col gap-1.5", spanClass)}>
-                    <FormLabel className="text-sm font-normal">
-                      {field.label}
-                    </FormLabel>
+              return (
+                <FormField
+                  key={`${field.name}-${index}`}
+                  control={form.control}
+                  name={field.name}
+                  disabled={field.disable}
+                  render={({ field: renderProps }) => (
+                    <FormItem
+                      className={cn("flex flex-col gap-1.5", spanClass)}
+                    >
+                      <FormLabel className="text-xs font-normal">
+                        {field.label}
+                      </FormLabel>
 
-                    <FormControl>
-                      <FormFieldsRenderer
-                        config={field}
-                        fieldProps={
-                          renderProps as ControllerRenderProps<
-                            FieldValues,
-                            string
-                          >
-                        }
-                      />
-                    </FormControl>
+                      <FormControl>
+                        <FormFieldsRenderer<T>
+                          config={field}
+                          fieldProps={renderProps}
+                        />
+                      </FormControl>
 
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            );
-          })}
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              );
+            })}
         </div>
 
         <div className="flex justify-end items-center gap-3 w-full pt-2">
