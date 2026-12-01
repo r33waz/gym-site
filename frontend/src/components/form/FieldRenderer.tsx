@@ -1,4 +1,8 @@
 import * as React from "react";
+
+import type { ControllerRenderProps, FieldValues, Path } from "react-hook-form";
+
+import type { FieldConfig } from "./types";
 import { format } from "date-fns";
 import {
   Calendar as CalendarIcon,
@@ -36,18 +40,21 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 
-import type { FieldConfig } from "./types";
-import type { ControllerRenderProps, FieldValues } from "react-hook-form";
-
-interface RendererProps {
-  config: FieldConfig;
-  fieldProps: ControllerRenderProps<FieldValues, string>;
+interface RendererProps<T extends FieldValues = FieldValues> {
+  config: FieldConfig<T>;
+  fieldProps: ControllerRenderProps<T, Path<T>>;
 }
 
-export const FormFieldsRenderer: React.FC<RendererProps> = ({
+export function FormFieldsRenderer<T extends FieldValues = FieldValues>({
   config,
-  fieldProps,
-}) => {
+  fieldProps: typedFieldProps,
+}: RendererProps<T>) {
+  // Loosen the generics once at the boundary so the body stays simple.
+  const fieldProps = typedFieldProps as unknown as ControllerRenderProps<
+    FieldValues,
+    string
+  >;
+
   const [openSelect, setOpenSelect] = React.useState(false);
   const [openMulti, setOpenMulti] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
@@ -419,4 +426,4 @@ export const FormFieldsRenderer: React.FC<RendererProps> = ({
     default:
       return null;
   }
-};
+}
