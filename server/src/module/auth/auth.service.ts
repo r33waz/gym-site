@@ -112,7 +112,6 @@ export class AuthService {
   // creating user
   async createAccount(createAuthDto: CreateAuthtDto) {
     const email = createAuthDto.email.trim().toLowerCase();
-    const username = createAuthDto.username.trim().toLowerCase();
     const existingEmail = await this.authRepository.findOne({ where: { email } });
 
     if (existingEmail) {

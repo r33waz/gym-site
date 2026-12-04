@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-  "build:dev": "tsc -b && vite build --mode development",
-  "build:prod": "tsc -b && vite build --mode production",
-  "test:run": "vitest run",
+    "build:dev": "tsc -b && vite build --mode development",
+    "build:prod": "tsc -b && vite build --mode production",
+    "test:run": "vitest run",
     "lint": "eslint .",
     "test": "vitest",
     "preview": "vite preview",

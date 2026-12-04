@@ -23,10 +23,6 @@ export class CreateAuthtDto {
   @IsEmail()
   email: string;
 
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(50)
-  username: string;
 
   @IsString()
   @MinLength(8, { message: 'Password should be at least 8 characters long' })

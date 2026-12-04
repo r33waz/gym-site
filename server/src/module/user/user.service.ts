@@ -29,7 +29,6 @@ export class UserService {
       ])
       .addSelect([
         'auth.email',
-        'auth.username',
         'auth.status',
         'auth.isEmailVerified',
         'auth.isPhoneVerified',
