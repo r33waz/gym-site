@@ -15,7 +15,7 @@ export class UserController {
   }
 
   @Get('me')
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   async getMe(@CurrentUser() user: { id: string }) {
     const response = await this.userService.findById(user?.id);
     return {
