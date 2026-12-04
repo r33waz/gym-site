@@ -2,7 +2,6 @@ import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/c
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import configuration from './config/configuration';
 import { configService } from './config/database/database.config';
 import { RequestLoggerMiddleware } from './middleware/logger/logger.middleware';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -10,6 +9,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { AuthModule } from './module/auth/auth.module';
 import { UserModule } from './module/user/user.module';
 import { HealthController } from './health/health.controller';
+import { RedisModule } from './module/common/redis/redis.module';
+import configuration from './constant/configuration';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { HealthController } from './health/health.controller';
     AuthModule,
 
     UserModule,
+    RedisModule,
   ],
 
   controllers: [HealthController],

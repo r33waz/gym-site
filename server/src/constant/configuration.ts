@@ -30,9 +30,16 @@ export default () => ({
     refreshPath: process.env.REFRESH_COOKIE_PATH ?? '/auth',
   },
   redis: {
-    tls: process.env.REDIS_TLS ?? false,
-    host: process.env.REDIS_HOST ?? 'localhost',
-    port: process.env.REDIS_PORT ?? 6379,
-    password: process.env.REDIS_PASSWORD ?? "",
+    host: process.env.REDIS_HOST || 'localhost',
+
+    port: Number(process.env.REDIS_PORT || 6379),
+
+    password: process.env.REDIS_PASSWORD || "",
+
+    tls: process.env.REDIS_TLS === 'true',
+
+    keyPrefix: process.env.REDIS_KEY_PREFIX || 'gym',
+
+    defaultTTL: Number(process.env.REDIS_DEFAULT_TTL || 300),
   },
 });
