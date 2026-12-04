@@ -19,7 +19,7 @@ const DesktopHeader = () => {
 
         <Button
           variant="outline"
-          onClick={() => navigate("")}
+          onClick={() => navigate("/login")}
           className={`
             gap-2 border-2 border-primary/30 text-primary
             hover:border-primary hover:bg-primary/5 hover:text-primary
@@ -33,7 +33,7 @@ const DesktopHeader = () => {
         </Button>
 
         <Button
-          onClick={() => navigate("")}
+          onClick={() => navigate("/register")}
           className={`
     gap-2 border-2 font-medium
     border-green-primary/20 dark:border-green-primary/30

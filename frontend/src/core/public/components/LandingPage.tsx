@@ -12,9 +12,10 @@ import {
   CheckCircle2,
   ArrowRight,
 } from "lucide-react";
+import Header from "@/components/layouts/Header";
 
 const LandingPage = () => {
-
+  const { t } = useTranslation();
   const features = [
     {
       icon: Shield,
@@ -68,6 +69,7 @@ const LandingPage = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <Header />
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 pt-20 pb-24 text-center relative z-10">

@@ -38,7 +38,7 @@ const MobileViewHeader = () => {
             className="w-44 border-primary/20"
           >
             <DropdownMenuItem
-              onClick={() => navigate("")}
+              onClick={() => navigate("/login")}
               className="cursor-pointer gap-2 py-2.5"
             >
               <LogIn className="size-4 text-primary" />
@@ -48,7 +48,7 @@ const MobileViewHeader = () => {
             <DropdownMenuSeparator />
 
             <DropdownMenuItem
-              onClick={() => navigate("")}
+              onClick={() => navigate("/register")}
               className={`
               cursor-pointer gap-2 py-2.5 font-medium
               bg-linear-to-r from-green-primary/10 to-green-secondary/10
