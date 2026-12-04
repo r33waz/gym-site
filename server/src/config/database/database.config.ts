@@ -3,6 +3,7 @@ import { TypeOrmModuleAsyncOptions, TypeOrmModuleOptions } from '@nestjs/typeorm
 import { DataSource, DataSourceOptions } from 'typeorm';
 import { join, resolve } from 'path';
 import * as dotenv from 'dotenv';
+import { DatabaseQuerySubscriber } from './database-query.subscriber';
 
 /**
  * Load environment variables.
@@ -112,8 +113,9 @@ export const configService: TypeOrmModuleAsyncOptions = {
 
     synchronize: false,
     migrationsRun: false,
-    logging: ['query', 'error'],
-    // logging: config.get<boolean>('database.logging', false),
+    // logging: ['query', 'error'],
+    // subscribers: [DatabaseQuerySubscriber],
+    logging: config.get<boolean>('database.logging', false),
   };
 },
 }
