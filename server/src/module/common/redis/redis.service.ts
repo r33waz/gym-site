@@ -35,7 +35,7 @@ export class RedisService implements OnModuleInit, OnApplicationShutdown {
   }
 
   // set the reduis key
-  async set<T>(key: string, value: T, ttl: 300): Promise<Boolean> {
+  async set<T>(key: string, value: T, ttl: number): Promise<Boolean> {
     try {
       await this.redis.set(key, JSON.stringify(value), 'EX', ttl);
       return true;

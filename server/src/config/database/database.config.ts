@@ -115,7 +115,7 @@ export const configService: TypeOrmModuleAsyncOptions = {
     migrationsRun: false,
     // logging: ['query', 'error'],
     // subscribers: [DatabaseQuerySubscriber],
-    logging: config.get<boolean>('database.logging', false),
+    // logging: config.get<boolean>('database.logging', false),
   };
 },
 }
