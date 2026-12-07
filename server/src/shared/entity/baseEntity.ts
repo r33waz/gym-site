@@ -16,7 +16,7 @@ import {
  */
 export abstract class BaseEntity {
   @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  id: string;
 
   @CreateDateColumn({ name: 'created_At' })
   createdAt: Date;

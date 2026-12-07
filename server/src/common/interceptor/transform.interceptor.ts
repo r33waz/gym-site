@@ -5,17 +5,20 @@ export interface IPaginationMeta {
   page: number;
   limit: number;
   total: number;
+  currentPage: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
 }
 
 export interface IServiceResponse<T> {
-  message: string;
+  message?: string;
   data?: T;
   meta?: IPaginationMeta;
 }
 
 export interface IApiResponse<T> {
   status: number;
-  message: string;
+  message?: string;
   data?: T;
   meta?: IPaginationMeta;
 }

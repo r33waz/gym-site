@@ -1,7 +1,23 @@
-# Application
 NODE_ENV=development
+
 PORT=8000
 FRONTEND_URL=http://localhost:5173
+
+JWT_ACCESS_SECRET="R33w@z@123@456@789@rEEw@z"
+JWT_REFRESH_SECRET="R33w@z@123@456@789@rEEw@z"
+
+JWT_ACCESS_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_DAYS=30
+
+COOKIE_DOMAIN=
+COOKIE_SECURE=false
+COOKIE_SAME_SITE=lax
+
+ACCESS_TOKEN_MAX_AGE_MS=900000
+REFRESH_TOKEN_MAX_AGE_MS=2592000000
+
+REFRESH_COOKIE_PATH=/api/v1/auth
+
 # Neon PostgreSQL
 DATABASE_URL="postgresql://gym_db_owner:npg_zdhLD1YpoAl2@ep-rough-poetry-bizkcgvb-pooler.c-5.ap-southeast-1.aws.neon.tech/gym_db?sslmode=require&channel_binding=require"
 DATABASE_DIRECT_URL="postgresql://gym_db_owner:npg_zdhLD1YpoAl2@ep-rough-poetry-bizkcgvb.c-5.ap-southeast-1.aws.neon.tech/gym_db?sslmode=require&channel_binding=require"
@@ -11,18 +27,11 @@ DATABASE_REPLICA_URL="postgresql://gym_db_owner:npg_zdhLD1YpoAl2@ep-square-credi
 DB_POOL_MAX=10
 DB_LOGGING=true
 
-# JWT Authentication
-JWT_ACCESS_SECRET="vN8$kQ2!xR7@mP5#zL9&cT4^wB6"
-JWT_REFRESH_SECRET="F3@hN8!qW5#xK2$vR7&mP9^cT6"
 
-JWT_ACCESS_EXPIRES_IN=15m
-JWT_REFRESH_EXPIRES_DAYS=30
-
-# Cookies
-COOKIE_DOMAIN=
-COOKIE_SECURE=false
-COOKIE_SAME_SITE=lax
-
-ACCESS_TOKEN_MAX_AGE_MS=900000
-REFRESH_TOKEN_MAX_AGE_MS=2592000000
-REFRESH_COOKIE_PATH=/api/v1/auth
+# redis setup 
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+REDIS_TLS=false
+REDIS_KEY_PREFIX=gym
+REDIS_DEFAULT_TTL=300
