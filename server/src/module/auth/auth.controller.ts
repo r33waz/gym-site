@@ -15,7 +15,9 @@ import { LoginDto } from './dto/login.dto';
 import { Request, Response } from 'express';
 import {
   ACCESS_COOKIE,
+  getAccessCookieClearOptions,
   getAccessCookieOptions,
+  getRefreshCookieClearOptions,
   getRefreshCookieOptions,
   REFRESH_COOKIE,
 } from './utils/auth-cookie.config';
@@ -78,8 +80,14 @@ export class AuthController {
       await this.authService.logout(refreshToken);
     }
 
-    response.clearCookie(ACCESS_COOKIE, getAccessCookieOptions(this.configService));
-    response.clearCookie(REFRESH_COOKIE, getAccessCookieOptions(this.configService));
+    response.clearCookie(
+      ACCESS_COOKIE,
+      getAccessCookieClearOptions(this.configService),
+    );
+    response.clearCookie(
+      REFRESH_COOKIE,
+      getRefreshCookieClearOptions(this.configService),
+    );
 
     return {
       message: 'Logout successful',

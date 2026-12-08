@@ -5,9 +5,10 @@ import type {
   BackendResponse,
 } from "@/interface/api.interface";
 
-
-import { REQUEST_BODY } from "@/interface/enum/enum";
 import { apiInstance } from ".";
+import { REQUEST_BODY } from "@/shared/types";
+import axios from "axios";
+import toast from "react-hot-toast";
 
 const buildFormData = (data: Record<string, unknown>): FormData => {
   const formData = new FormData();
@@ -87,7 +88,31 @@ export const apiRequest = async <
     delete config.headers?.["Content-Type"];
   }
 
-  const response = await apiInstance(config);
+  try {
+    const response = await apiInstance(config);
 
-  return response.data as TResponse;
+    const result = response.data as TResponse;
+
+    if (apiDetails.meta?.disableSuccessToast !== true) {
+      const message = (result as BackendResponse)?.message;
+
+      if (message) {
+        toast.success(message);
+      }
+    }
+
+    return result;
+  } catch (error) {
+    if (!apiDetails.meta?.disableErrorToast) {
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.message
+        : undefined;
+
+      toast.error(
+        Array.isArray(message) ? message[0] : message || "Something went wrong",
+      );
+    }
+
+    throw error;
+  }
 };

@@ -9,11 +9,14 @@ import { loginSchema } from "../schema";
 import type { FieldConfig } from "@/components/form/types";
 import { DynamicForm } from "@/components/form/DynamicForm";
 import { useTranslation } from "react-i18next";
+import { useLogin } from "../service";
 
 const Login = () => {
   const navigate = useNavigate();
 
   const { t } = useTranslation();
+
+  const { mutate: loginUser, isPending } = useLogin();
 
   const loginForm = useForm<LoginFormValues>({
     resolver: yupResolver(loginSchema),
@@ -47,16 +50,11 @@ const Login = () => {
   ];
 
   const handleLogin = async (data: LoginFormValues) => {
-    try {
-      console.log("Login payload:", data);
-
-      // TODO: Call your login mutation here.
-      // await loginMutation.mutateAsync(data);
-
-      navigate("/dashboard");
-    } catch (error) {
-      console.error("Login failed:", error);
-    }
+    loginUser(data, {
+      onSuccess() {
+        navigate("/dashboard");
+      },
+    });
   };
 
   return (
@@ -140,7 +138,7 @@ const Login = () => {
                 form={loginForm}
                 onSubmit={handleLogin}
                 submitButtonText={getTextByLanguage("Login", "लगइन")}
-                loading={false}
+                loading={isPending}
                 btnclass="w-full"
               />
             </div>
