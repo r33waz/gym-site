@@ -2,7 +2,7 @@ export default () => ({
   app: {
     env: process.env.NODE_ENV ?? 'development',
     port: parseInt(process.env.PORT ?? '4000', 10),
-    frontendUrl: process.env.FRONTEND_URL ?? 'http://localhost:3000',
+    frontendUrl: process.env.FRONTEND_URL ?? 'http://localhost:5173',
     isProduction: process.env.NODE_ENV === 'production',
   },
 
@@ -27,7 +27,7 @@ export default () => ({
     sameSite: (process.env.COOKIE_SAME_SITE ?? 'lax') as 'lax' | 'strict' | 'none',
     accessTokenMaxAge: parseInt(process.env.ACCESS_TOKEN_MAX_AGE_MS ?? '900000', 10),
     refreshTokenMaxAge: parseInt(process.env.REFRESH_TOKEN_MAX_AGE_MS ?? '2592000000', 10),
-    refreshPath: process.env.REFRESH_COOKIE_PATH ?? '/auth',
+    refreshPath: process.env.REFRESH_COOKIE_PATH ?? '/api/v1/auth',
   },
   redis: {
     host: process.env.REDIS_HOST || 'localhost',
