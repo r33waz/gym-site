@@ -14,12 +14,20 @@ export enum REQUEST_BODY {
 
 export type RequestBody = (typeof REQUEST_BODY)[keyof typeof REQUEST_BODY];
 
+export interface AuthInfo {
+  email: string;
+  status?: string;
+  isEmailVerified: boolean;
+  isPhoneVerified: boolean;
+}
 export interface AuthUser {
   id: string;
-  email: string;
+  createdAt: string;
   firstName: string;
+  middleName: string | null;
   lastName: string;
-  // Add the remaining fields returned by /auth/me
+  phoneNumber: string;
+  auth: AuthInfo;
 }
 
 export interface AuthContextType {

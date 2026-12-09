@@ -4,7 +4,7 @@ import { en, ne } from "./trans";
 
 export const geti18nLanguage = (language: string) => {
   try {
-    const value = atob(atob(localStorage.getItem(btoa(btoa(language))) ?? ""));
+    const value = (localStorage.getItem(((language))) ?? "");
     return value || null; // normalize "" to null so ?? works correctly
   } catch (e) {
     return null;
@@ -13,7 +13,7 @@ export const geti18nLanguage = (language: string) => {
 
 export const setI18nLanguage = (language: string, value: string) => {
   try {
-    localStorage.setItem(btoa(btoa(language)), btoa(btoa(value)));
+    localStorage.setItem(((language)), ((value)));
   } catch (e) {
     return null;
   }
