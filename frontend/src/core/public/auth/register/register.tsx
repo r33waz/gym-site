@@ -8,7 +8,6 @@ import LanguageTrans from "@/components/common/LanguageTrans";
 
 import { getTextByLanguage } from "@/i18n/i18n";
 
-import type { ISignupInterface } from "@/interface/auth.interface";
 import type { FieldConfig } from "@/components/form/types";
 import { DynamicForm } from "@/components/form/DynamicForm";
 
