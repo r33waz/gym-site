@@ -1,3 +1,4 @@
+import { updateSystemSignal } from "@/utils/session";
 import axios, {
   AxiosError, // Type for errors thrown by Axios
   type AxiosInstance, // Type for the Axios instance object
@@ -70,6 +71,7 @@ apiInstance.interceptors.response.use(
     // Authentication failure
     if (status === 401) {
       // Do not redirect here yet.
+      updateSystemSignal(false);
       // Refresh-token handling will be implemented here.
     }
 

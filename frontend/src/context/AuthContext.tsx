@@ -1,29 +1,45 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { authKeys, useGetMe } from "@/core/public/auth/service";
 import type { AuthContextType } from "@/shared/types";
-import { useQuery } from "@tanstack/react-query";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
+import { checkSystemSignal, subscribeToSystemSignal } from "@/utils/session";
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  // Check if a session hint exists safely (preventing SSR issues)
-  const hasSessionHint =
-    typeof window !== "undefined" && !!localStorage.getItem("has_session");
-  console.log("🚀 ~ AuthProvider ~ hasSessionHint:", hasSessionHint)
+  const queryClient = useQueryClient();
+  const [hasSessionSignal, setHasSessionSignal] = useState(false);
+  const [isClientHydrated, setIsClientHydrated] = useState(false);
 
-  // Only enable the query if the hint is present
+  useEffect(() => {
+    const sync = () => setHasSessionSignal(checkSystemSignal());
+
+    sync();
+    setIsClientHydrated(true);
+
+    return subscribeToSystemSignal(sync);
+  }, []);
+
+  // When the flag disappears (logout in any tab, 401, etc.), drop the cached
+  // user so a stale session is never shown.
+  useEffect(() => {
+    if (isClientHydrated && !hasSessionSignal) {
+      queryClient.removeQueries({ queryKey: authKeys.all });
+    }
+  }, [hasSessionSignal, isClientHydrated, queryClient]);
+
   const {
     data: user,
     isLoading,
     refetch,
   } = useGetMe({
-    enabled: hasSessionHint,
+    enabled: isClientHydrated && hasSessionSignal,
   });
 
   const value: AuthContextType = {
-    user: user || null,
-    isLoading: hasSessionHint ? isLoading : false, // Instantly false if no hint
-    isAuthenticated: !!user,
+    user: hasSessionSignal ? (user ?? null) : null,
+    isLoading: !isClientHydrated ? true : hasSessionSignal ? isLoading : false,
+    isAuthenticated: hasSessionSignal && !!user,
     refetchUser: refetch,
   };
 
@@ -31,8 +47,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 
-export function useAuth() {
-  const context = useContext(AuthContext);
+export function useAuth (){
+  const context = useContext(AuthContext)
   if (!context) {
     throw new Error("useAuth must be used within AuthProvider");
   }

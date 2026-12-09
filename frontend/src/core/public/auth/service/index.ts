@@ -6,6 +6,7 @@ import type {
   SuccessResponse,
 } from "@/interface/api.interface";
 import { HTTP_METHOD } from "@/shared/types";
+import { updateSystemSignal } from "@/utils/session";
 
 export const authApi = {
   login: {
@@ -49,11 +50,26 @@ export const useLogin = () => {
       disableSuccessToast: false,
     },
     onSuccess: async () => {
-      // 1. Set the hint BEFORE fetching data
-      localStorage.setItem("has_session", "true");
+      // Start the /me request through the query cache first, so it is already
+      // in flight when useGetMe becomes enabled. Both then share ONE request.
+      const userPromise = queryClient.fetchQuery({
+        queryKey: authKeys.me(),
+        queryFn: fetchCurrentUser,
+        staleTime: 30_000,
+      });
 
-      const currentUser = await fetchCurrentUser();
-      queryClient.setQueryData(authKeys.me(), currentUser);
+      // Set the hint flag; AuthProvider enables useGetMe, which joins the
+      // request above instead of starting a new one.
+      updateSystemSignal(true);
+
+      try {
+        // fetchQuery writes the result into the cache itself
+        await userPromise;
+      } catch (err) {
+        // /me failed, so the session isn't usable; clear the hint
+        updateSystemSignal(false);
+        throw err;
+      }
     },
   });
 };
@@ -70,10 +86,8 @@ export const useLogout = () => {
       disableSuccessToast: false,
     },
     onSuccess: () => {
-      // 2. Clear the hint immediately
-      localStorage.removeItem("has_session");
-
-      queryClient.setQueryData(authKeys.me(), null);
+      // Clear the hint immediately, then drop all cached auth data
+      updateSystemSignal(false);
       queryClient.removeQueries({ queryKey: authKeys.all });
     },
   });
@@ -83,11 +97,11 @@ export const useGetMe = ({ enabled }: { enabled?: boolean }) => {
   return useQuery({
     queryKey: authKeys.me(),
     queryFn: fetchCurrentUser,
-    select: (res) => {
-      return res?.data ?? null;
-    },
+    select: (res) => res?.data ?? null,
     enabled: enabled ?? false,
     retry: false,
     gcTime: 0,
+    // Data fetched at login counts as fresh, so the hook doesn't refetch on mount
+    staleTime: 30_000,
   });
 };

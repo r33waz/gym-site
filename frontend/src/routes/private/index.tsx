@@ -1,6 +1,18 @@
-// Import public module routes.
+import MainLayout from "@/components/layouts/MainLayout";
+import DashboardTest from "@/core/private/DashboardTest";
+import { createRoute } from "../create-route";
 
-import { authRoutes } from "@/core/public/auth/auth.routes";
-
-// Combine all public routes.
-export const privateRoutes = [...authRoutes];
+export const privateRoutes = [
+  createRoute({
+    path: "/dashboard",
+    element: <MainLayout />,
+    access: "private",
+    children: [
+      createRoute({
+        index: true,
+        element: <DashboardTest />,
+        access: "private",
+      }),
+    ],
+  }),
+];
