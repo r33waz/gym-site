@@ -1,25 +1,25 @@
+
 import { updateSystemSignal } from "@/utils/session";
 import axios, {
-  AxiosError, // Type for errors thrown by Axios
-  type AxiosInstance, // Type for the Axios instance object
-  type AxiosResponse, // Type for successful HTTP responses
-  type InternalAxiosRequestConfig, // Type for request config inside interceptors
-} from "axios"; // Import Axios library for making HTTP requests
-
-
+  AxiosError,
+  type AxiosInstance,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from "axios";
 
 const baseUrl = `${import.meta.env.VITE_API_BASE_URL}/api/v1`;
 
 export const apiInstance: AxiosInstance = axios.create({
-  // Base URL for all API requests (comes from environment variables)
+  // Base URL for all API requests
   baseURL: baseUrl,
 
-  timeout: 15000,
-  // Ensures cookies (httpOnly/session) are sent with every request
-  // Required for cookie-based authentication
+  // Global timeout: 1 minute (60 seconds)
+  timeout: 60_000,
+
+  // Send HTTP-only authentication cookies
   withCredentials: true,
 
-  // Default headers applied to all requests
+  // Default headers for all requests
   headers: {
     Accept: "application/json",
     "Content-Type": "application/json",
@@ -30,20 +30,14 @@ export const apiInstance: AxiosInstance = axios.create({
 
 apiInstance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    // Retrieve language preference from localStorage
-    const lang = localStorage.getItem("lang") || "en"; // Fall back to "en" if no lang is stored
+    // Retrieve language preference
+    const lang = localStorage.getItem("lang") || "en";
 
-    // Ensure headers object exists (safe assignment)
-    config.headers = config.headers ?? {};
-
-    // Attach language header to every outgoing request
-    // Used by backend for localization (i18n)
+    // Attach language header
     config.headers.set("Accept-Language", lang);
 
-    // Return modified config so request continues
     return config;
   },
-
   (error: AxiosError) => Promise.reject(error),
 );
 
@@ -57,13 +51,27 @@ apiInstance.interceptors.response.use(
   (error: AxiosError) => {
     const status = error.response?.status;
 
+    // Handle timeout errors
+    if (
+      error.code === "ECONNABORTED" ||
+      error.code === "ETIMEDOUT"
+    ) {
+      error.message = "Request timed out. Please try again.";
+    }
+
+    // Handle network errors
+    else if (!error.response) {
+      error.message =
+        "Unable to connect to the server. Please check your internet connection.";
+    }
+
+    // Extract backend error message
     const responseData = error.response?.data as
       | {
           message?: string | string[];
         }
       | undefined;
 
-    // Extract backend error message
     const backendMessage = responseData?.message;
 
     if (Array.isArray(backendMessage)) {
@@ -74,15 +82,14 @@ apiInstance.interceptors.response.use(
 
     // Authentication failure
     if (status === 401) {
-      // Do not redirect here yet.
-      updateSystemSignal(false);
       // Refresh-token handling will be implemented here.
+      updateSystemSignal(false);
     }
 
     // Authorization failure
     if (status === 403) {
       // User is authenticated but lacks permission.
-      // Let the UI handle the forbidden response.
+      // Let the UI handle this response.
     }
 
     return Promise.reject(error);
