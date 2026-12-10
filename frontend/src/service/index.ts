@@ -6,9 +6,13 @@ import axios, {
   type InternalAxiosRequestConfig, // Type for request config inside interceptors
 } from "axios"; // Import Axios library for making HTTP requests
 
+
+
+const baseUrl = `${import.meta.env.VITE_API_BASE_URL}/api/v1`;
+
 export const apiInstance: AxiosInstance = axios.create({
   // Base URL for all API requests (comes from environment variables)
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: baseUrl,
 
   timeout: 15000,
   // Ensures cookies (httpOnly/session) are sent with every request
