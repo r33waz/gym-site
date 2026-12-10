@@ -27,42 +27,42 @@ createRoot(document.getElementById("root")!).render(
               duration: 4000,
 
               style: {
-                background: "#ffffff",
-                color: "#52525b",
+                background: "var(--popover)",
+                color: "var(--popover-foreground)",
                 fontSize: "13px",
                 fontWeight: "400",
                 padding: "14px 16px",
                 borderRadius: "10px",
-                border: "1px solid #e4e4e7",
-                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.05)",
+                border: "1px solid var(--border)",
+                boxShadow: "0 4px 12px var(--card-shadow)",
                 maxWidth: "380px",
               },
 
               success: {
                 duration: 3500,
                 style: {
-                  background: "#ffffff",
-                  color: "#16a34a",
-                  border: "1px solid #bbf7d0",
+                  background: "var(--popover)",
+                  color: "var(--success)",
+                  border: "1px solid var(--border)",
                   fontWeight: "400",
                 },
                 iconTheme: {
-                  primary: "#16a34a",
-                  secondary: "#ffffff",
+                  primary: "var(--success)",
+                  secondary: "var(--popover)",
                 },
               },
 
               error: {
                 duration: 5000,
                 style: {
-                  background: "#ffffff",
-                  color: "#dc2626",
-                  border: "1px solid #fecaca",
+                  background: "var(--popover)",
+                  color: "var(--danger)",
+                  border: "1px solid var(--border)",
                   fontWeight: "400",
                 },
                 iconTheme: {
-                  primary: "#dc2626",
-                  secondary: "#ffffff",
+                  primary: "var(--danger)",
+                  secondary: "var(--popover)",
                 },
               },
             }}

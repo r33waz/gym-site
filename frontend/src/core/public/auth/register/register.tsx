@@ -14,19 +14,19 @@ import { DynamicForm } from "@/components/form/DynamicForm";
 const RegisterForm = () => {
   return (
     <div className="fixed inset-0 z-50 grid lg:grid-cols-2 bg-background overflow-y-auto">
-      <div className="hidden lg:flex bg-primary p-10 flex-col justify-center">
-        <h1 className="text-4xl font-bold text-white">
+      <div className="hidden lg:flex bg-background dark:bg-card border-r border-border p-10 flex-col justify-center">
+        <h1 className="text-4xl font-bold text-foreground">
           {getTextByLanguage("Welcome 💪", "स्वागत छ 💪")}
         </h1>
 
-        <p className="mt-4 text-white/80 max-w-md">
+        <p className="mt-4 text-muted-foreground max-w-md">
           {getTextByLanguage(
             "Track your workouts, manage memberships, and stay consistent.",
             "आफ्नो अभ्यास ट्र्याक गर्नुहोस्, सदस्यता व्यवस्थापन गर्नुहोस्, र निरन्तर रहनुहोस्।",
           )}
         </p>
 
-        <div className="mt-10 space-y-3 text-sm text-white/80">
+        <div className="mt-10 space-y-3 text-sm text-muted-foreground">
           <p>
             ✔{" "}
             {getTextByLanguage(

@@ -35,7 +35,7 @@ const LanguageTrans = () => {
           size="icon"
           className={cn(
             "relative gap-1 border-2 border-primary/30 font-semibold",
-            "dark:border-white/30 dark:hover:border-white dark:hover:bg-white/10",
+            "dark:border-foreground/30 dark:hover:border-foreground dark:hover:bg-foreground/10",
             " duration-300",
           )}
         >

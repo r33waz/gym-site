@@ -26,7 +26,7 @@ const MobileViewHeader = () => {
             <Button
               variant="outline"
               size="icon"
-              className="border-2 border-primary/30 dark:border-white/30"
+              className="border-2 border-primary/30 dark:border-foreground/30"
             >
               <Menu className="size-5" />
             </Button>
@@ -51,10 +51,8 @@ const MobileViewHeader = () => {
               onClick={() => navigate("/register")}
               className={`
               cursor-pointer gap-2 py-2.5 font-medium
-              bg-linear-to-r from-green-primary/10 to-green-secondary/10
-              text-primary
-              focus:bg-linear-to-r focus:from-green-primary/20 focus:to-green-secondary/20
-              focus:text-primary
+              bg-secondary/15 text-foreground
+              focus:bg-secondary/25 focus:text-foreground
             `}
             >
               <UserPlus className="size-4" />

@@ -1,10 +1,14 @@
 import { Suspense } from "react";
-import PageNotFound from "./core/public/components/pageNotFound";
 import { AppRouter } from "./routes/app-router";
+import { LoadingFallback } from "./components/common/LoadingFallback";
 
 function App() {
   return (
-    <Suspense fallback={<div>Loading page...</div>}>
+    <Suspense
+      fallback={
+        <LoadingFallback className="fixed inset-0 min-h-screen bg-background" />
+      }
+    >
       <AppRouter />
     </Suspense>
   );

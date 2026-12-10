@@ -19,7 +19,7 @@ const ErrorBoundary = () => {
         {/* Background watermark */}
         <span
           aria-hidden="true"
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[140px] font-black text-green-primary/5 select-none pointer-events-none leading-none tracking-tighter"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[140px] font-black text-primary/5 select-none pointer-events-none leading-none tracking-tighter"
         >
           ERR
         </span>
@@ -32,7 +32,7 @@ const ErrorBoundary = () => {
             height="36"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#ef4444"
+            stroke="var(--destructive)"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -71,7 +71,7 @@ const ErrorBoundary = () => {
         </h1>
 
         {/* Divider */}
-        <div className="relative z-10 w-10 h-0.5 bg-green-primary opacity-40 rounded-full my-3" />
+        <div className="relative z-10 w-10 h-0.5 bg-primary opacity-40 rounded-full my-3" />
 
         {/* Description */}
         <p className="relative z-10 text-sm text-muted-foreground leading-relaxed mb-6 max-w-xs">
@@ -95,7 +95,7 @@ const ErrorBoundary = () => {
         <div className="relative z-10 flex items-center gap-3 flex-wrap justify-center">
           <button
             onClick={() => window.location.reload()}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-green-primary hover:bg-green-dark text-white rounded-lg text-sm font-medium transition-colors duration-200 font-poppins"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-hover text-primary-foreground rounded-lg text-sm font-medium transition-colors duration-200 font-poppins"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -117,7 +117,7 @@ const ErrorBoundary = () => {
 
           <button
             onClick={() => (window.location.href = "/dashboard")}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-transparent hover:bg-gray-100 dark:hover:bg-dark-secondary text-muted-foreground hover:text-foreground border border-border rounded-lg text-sm font-medium transition-colors duration-200 font-poppins"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-transparent hover:bg-accent hover:text-accent-foreground text-muted-foreground border border-border rounded-lg text-sm font-medium transition-colors duration-200 font-poppins"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -144,7 +144,7 @@ const ErrorBoundary = () => {
           Issue persisting?{" "}
           <a
             href="/support"
-            className="text-green-primary hover:underline font-medium"
+            className="text-primary hover:underline font-medium"
           >
             Contact support
           </a>

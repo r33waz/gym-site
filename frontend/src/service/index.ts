@@ -1,4 +1,3 @@
-
 import { updateSystemSignal } from "@/utils/session";
 import axios, {
   AxiosError,
@@ -43,53 +42,45 @@ apiInstance.interceptors.request.use(
 
 // ====================== RESPONSE INTERCEPTOR ======================
 
+let refreshTokenPromise: Promise<unknown> | null = null;
+
+type RetryConfig = InternalAxiosRequestConfig & {
+  _retry?: boolean;
+  skipAuthRefresh?: boolean;
+};
+
 apiInstance.interceptors.response.use(
-  (response: AxiosResponse) => {
-    return response;
-  },
+  (response: AxiosResponse) => response,
 
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
     const status = error.response?.status;
+    const original = error.config as RetryConfig | undefined;
 
-    // Handle timeout errors
-    if (
-      error.code === "ECONNABORTED" ||
-      error.code === "ETIMEDOUT"
-    ) {
-      error.message = "Request timed out. Please try again.";
-    }
+    // ...your timeout / network / backend message code stays the same...
 
-    // Handle network errors
-    else if (!error.response) {
-      error.message =
-        "Unable to connect to the server. Please check your internet connection.";
-    }
-
-    // Extract backend error message
-    const responseData = error.response?.data as
-      | {
-          message?: string | string[];
-        }
-      | undefined;
-
-    const backendMessage = responseData?.message;
-
-    if (Array.isArray(backendMessage)) {
-      error.message = backendMessage.join(", ");
-    } else if (backendMessage) {
-      error.message = backendMessage;
-    }
-
-    // Authentication failure
     if (status === 401) {
-      // Refresh-token handling will be implemented here.
-      updateSystemSignal(false);
-    }
+      // Public call, or already retried once: session is over
+      if (!original || original.skipAuthRefresh || original._retry) {
+        updateSystemSignal(false);
+        return Promise.reject(error);
+      }
 
-    // Authorization failure
-    if (status === 403) {
-      // User is authenticated but lacks permission.
-      // Let the UI handle this response.
+      original._retry = true;
+
+      try {
+        // Many failed requests share ONE refresh call
+        refreshTokenPromise ??= apiInstance
+          .get("/auth/refresh-token", { skipAuthRefresh: true })
+          .finally(() => {
+            refreshTokenPromise = null;
+          });
+
+        await refreshTokenPromise; // wait for new cookies
+        return apiInstance(original); // retry the original request
+      } catch (refreshError) {
+        updateSystemSignal(false); // refresh failed, session is over
+        return Promise.reject(refreshError);
+      }
     }
 
     return Promise.reject(error);

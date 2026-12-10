@@ -33,10 +33,10 @@ export class ResponseTransformInterceptor<T> implements NestInterceptor<
 
     return next.handle().pipe(
       map((result: IServiceResponse<T>) => ({
-        status: response.statusCode,
-        message: result.message,
-        ...(result.data !== undefined && { data: result.data }),
-        ...(result.meta && { meta: result.meta }),
+        status: response?.statusCode,
+        message: result?.message,
+        ...(result?.data !== undefined && { data: result?.data }),
+        ...(result?.meta && { meta: result?.meta }),
       })),
     );
   }

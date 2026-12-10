@@ -42,7 +42,7 @@ const modalContent = {
       np: "पुष्टि गर्नुहोस्",
     },
     icon: CheckCircle2,
-    iconClass: "bg-green-100 text-green-600",
+    iconClass: "bg-primary-light text-primary-dark",
   },
 
   warn: {
@@ -59,7 +59,7 @@ const modalContent = {
       np: "जारी राख्नुहोस्",
     },
     icon: TriangleAlert,
-    iconClass: "bg-amber-100 text-amber-600",
+    iconClass: "bg-secondary-light text-secondary-dark",
   },
 
   danger: {
@@ -76,7 +76,7 @@ const modalContent = {
       np: "मेटाउनुहोस्",
     },
     icon: AlertTriangle,
-    iconClass: "bg-red-100 text-red-600",
+    iconClass: "bg-destructive/10 text-destructive",
   },
 } as const;
 
