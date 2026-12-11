@@ -23,9 +23,7 @@ const DesktopHeader = () => {
           onClick={() => navigate("/login")}
           className={`
             gap-2 border-2 border-primary/30 text-primary
-            hover:border-primary hover:bg-primary/5 hover:text-primary
-            dark:border-foreground/30 dark:text-foreground
-            dark:hover:border-foreground dark:hover:bg-foreground/10
+            hover:border-primary hover:bg-primary/10 hover:text-primary
             transition-all duration-300
           `}
         >
@@ -36,8 +34,8 @@ const DesktopHeader = () => {
         <Button
           onClick={() => navigate("/register")}
           className={`
-    gap-2 border-2 border-secondary bg-secondary text-secondary-foreground font-medium
-    hover:border-secondary-hover hover:bg-secondary-hover
+    gap-2 border-2 border-primary bg-primary text-primary-foreground font-medium
+    hover:border-primary-hover hover:bg-primary-hover
     transition-all duration-300
   `}
         >

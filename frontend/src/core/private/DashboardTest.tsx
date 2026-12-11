@@ -14,14 +14,14 @@ const DashboardTest = () => {
   };
 
   return (
-    <div className="p-6 border border-red-500">
+    <div className="border border-border p-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Dashboard test route</h1>
         <Button
           variant="outline"
           onClick={handleLogout}
           disabled={isPending}
-          className="gap-2 border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="gap-2 border-primary/30 text-primary hover:border-primary hover:bg-primary/10 hover:text-primary"
         >
           <LogOut className="size-4" />
           {isPending ? "Logging out..." : "Logout"}

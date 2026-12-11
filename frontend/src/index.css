@@ -17,10 +17,10 @@
 @theme {
   --font-sans: "Poppins", sans-serif;
   /* Brand Colors */
-  --color-brand-primary: #af1763;
-  --color-brand-secondary: #191c24;
-  --color-brand-light: #fce7f3;
-  --color-brand-dark: #83124b;
+  --color-brand-primary: oklch(62% 0.18 60);
+  --color-brand-secondary: oklch(19% 0.01 30);
+  --color-brand-light: oklch(96% 0.035 60);
+  --color-brand-dark: oklch(48% 0.17 60);
 
   /* Supporting Palette */
   --color-secondary-primary: #0d6efd;
@@ -33,35 +33,35 @@
   --color-black: #000000;
 
   /* Neutral Gray Scale */
-  --color-gray-1: #e5e6e9;
-  --color-gray-2: #f4f5f7;
-  --color-gray-3: #70747d;
-  --color-gray-4: #d5d7dc;
-  --color-gray-5: #191c24;
-  --color-gray-6: #30343e;
-  --color-gray-50: #fafafa;
-  --color-gray-100: #f5f5f5;
-  --color-gray-200: #e5e5e5;
-  --color-gray-300: #d4d4d4;
-  --color-gray-400: #a3a3a3;
-  --color-gray-500: #70747d;
-  --color-gray-600: #555a65;
-  --color-gray-700: #414651;
-  --color-gray-800: #30343e;
-  --color-gray-900: #191c24;
+  --color-gray-1: oklch(92.5% 0.008 30);
+  --color-gray-2: oklch(96.5% 0.008 30);
+  --color-gray-3: oklch(50% 0.02 30);
+  --color-gray-4: oklch(88% 0.01 30);
+  --color-gray-5: oklch(19% 0.01 30);
+  --color-gray-6: oklch(28% 0.012 30);
+  --color-gray-50: oklch(99.3% 0.003 30);
+  --color-gray-100: oklch(98.5% 0.004 30);
+  --color-gray-200: oklch(92.5% 0.008 30);
+  --color-gray-300: oklch(88% 0.01 30);
+  --color-gray-400: oklch(70% 0.015 30);
+  --color-gray-500: oklch(50% 0.02 30);
+  --color-gray-600: oklch(40% 0.02 30);
+  --color-gray-700: oklch(32% 0.015 30);
+  --color-gray-800: oklch(23.5% 0.012 30);
+  --color-gray-900: oklch(11% 0.01 30);
 
   /* Dark Mode Colors */
-  --color-dark-bg: #191c24;
-  --color-dark-bg-secondary: #232731;
-  --color-dark-primary: #191c24;
-  --color-dark-secondary: #2b303b;
-  --color-dark-tertiary: #343a46;
-  --color-dark-text-1: #f7f7f9;
-  --color-dark-text-2: #d0d2d8;
-  --color-dark-text-3: #a0a4ad;
-  --color-dark-border: #414651;
+  --color-dark-bg: oklch(7.5% 0.008 30);
+  --color-dark-bg-secondary: oklch(19% 0.01 30);
+  --color-dark-primary: oklch(18% 0.02 30);
+  --color-dark-secondary: oklch(23.5% 0.012 30);
+  --color-dark-tertiary: oklch(28% 0.012 30);
+  --color-dark-text-1: oklch(96% 0.008 30);
+  --color-dark-text-2: oklch(78% 0.01 30);
+  --color-dark-text-3: oklch(55% 0.015 30);
+  --color-dark-border: oklch(26% 0.012 30);
 
-  --color-membership-foreground: #191c24;
+  --color-membership-foreground: oklch(18% 0.02 30);
 }
 
 /* ==========================================================================
@@ -122,99 +122,99 @@
 :root {
   /* Base Colors */
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #191c24;
+  --background: oklch(99.3% 0.003 30);
+  --foreground: oklch(18% 0.02 30);
 
   /* Card Colors */
-  --card: #ffffff;
-  --card-foreground: #191c24;
-  --card-bg: #f4f5f7;
-  --card-border: #e5e6e9;
-  --card-shadow: rgba(25, 28, 36, 0.12);
+  --card: oklch(100% 0 0);
+  --card-foreground: oklch(18% 0.02 30);
+  --card-bg: oklch(96.5% 0.008 30);
+  --card-border: oklch(92.5% 0.008 30);
+  --card-shadow: rgba(60, 42, 30, 0.08);
 
   /* Popover Colors */
-  --popover: #ffffff;
-  --popover-foreground: #191c24;
+  --popover: oklch(100% 0 0);
+  --popover-foreground: oklch(18% 0.02 30);
 
   /* Brand Colors */
-  --primary: #af1763;
-  --primary-foreground: #ffffff;
-  --primary-hover: #941354;
-  --primary-light: #fce7f3;
-  --primary-dark: #83124b;
+  --primary: oklch(62% 0.18 60);
+  --primary-foreground: oklch(99% 0 0);
+  --primary-hover: oklch(56% 0.18 60);
+  --primary-light: oklch(96% 0.035 60);
+  --primary-dark: oklch(48% 0.17 60);
 
-  /* Supporting Blue */
-  --secondary: #0d6efd;
-  --secondary-foreground: #ffffff;
-  --secondary-hover: #0b5ed7;
-  --secondary-light: #e7f1ff;
-  --secondary-dark: #084298;
+  /* Warm neutral secondary surfaces */
+  --secondary: oklch(96.5% 0.012 30);
+  --secondary-foreground: oklch(25% 0.02 30);
+  --secondary-hover: oklch(92.5% 0.02 30);
+  --secondary-light: oklch(96.5% 0.012 30);
+  --secondary-dark: oklch(35% 0.02 30);
 
   /* Muted Colors */
-  --muted: #f4f5f7;
-  --muted-foreground: #555a65;
+  --muted: oklch(96.5% 0.008 30);
+  --muted-foreground: oklch(50% 0.02 30);
 
   /* Accent Colors */
-  --accent: #fce7f3;
-  --accent-foreground: #83124b;
+  --accent: oklch(95.5% 0.02 30);
+  --accent-foreground: oklch(25% 0.02 30);
 
   /* Destructive/Error */
-  --destructive: #ab2e3c;
-  --destructive-foreground: #ffffff;
+  --destructive: oklch(57.7% 0.245 27.325);
+  --destructive-foreground: oklch(98.5% 0 0);
 
   /* Border & Input */
-  --border: #e5e6e9;
-  --input: #d5d7dc;
-  --input-bg: #ffffff;
-  --ring: #af1763;
+  --border: oklch(92.5% 0.008 30);
+  --input: oklch(92.5% 0.008 30);
+  --input-bg: oklch(100% 0 0);
+  --ring: oklch(62% 0.18 60);
 
   /* Chart Colors */
-  --chart-1: #af1763;
-  --chart-2: #0d6efd;
-  --chart-3: #198754;
-  --chart-4: #0dcaf0;
-  --chart-5: #ffc107;
+  --chart-1: oklch(62% 0.18 60);
+  --chart-2: oklch(58% 0.14 200);
+  --chart-3: oklch(62% 0.17 155);
+  --chart-4: oklch(70% 0.16 285);
+  --chart-5: oklch(78% 0.16 75);
 
   /* Sidebar Colors */
-  --sidebar: #191c24;
-  --sidebar-foreground: #f7f7f9;
-  --sidebar-primary: #af1763;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #2b303b;
-  --sidebar-accent-foreground: #f7f7f9;
-  --sidebar-border: #414651;
-  --sidebar-ring: #e65a9c;
+  --sidebar: oklch(98.5% 0.004 30);
+  --sidebar-foreground: oklch(18% 0.02 30);
+  --sidebar-primary: oklch(62% 0.18 60);
+  --sidebar-primary-foreground: oklch(99% 0 0);
+  --sidebar-accent: oklch(95.5% 0.02 30);
+  --sidebar-accent-foreground: oklch(25% 0.02 30);
+  --sidebar-border: oklch(92.5% 0.008 30);
+  --sidebar-ring: oklch(62% 0.18 60);
 
   /* Radius */
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
   /* Text Colors */
-  --text-primary: #191c24;
-  --text-secondary: #414651;
-  --text-muted: #70747d;
-  --text-disabled: #a0a4ad;
+  --text-primary: oklch(18% 0.02 30);
+  --text-secondary: oklch(32% 0.015 30);
+  --text-muted: oklch(50% 0.02 30);
+  --text-disabled: oklch(70% 0.015 30);
 
   /* Surface Colors */
-  --surface-hover: #f4f5f7;
-  --overlay: rgba(25, 28, 36, 0.5);
+  --surface-hover: oklch(96.5% 0.008 30);
+  --overlay: rgba(33, 25, 19, 0.5);
 
   /* Status and membership colors */
-  --success: #198754;
-  --warning: #ffc107;
-  --warning-foreground: #191c24;
-  --warning-text: #795800;
-  --info: #0d6efd;
-  --danger: #ab2e3c;
-  --membership-gold: #ffc107;
-  --membership-silver: #d5d7dc;
-  --membership-bronze: #ab2e3c;
-  --membership-bronze-foreground: #ffffff;
-  --attendance-present: #198754;
-  --attendance-absent: #ab2e3c;
-  --attendance-late: #ffc107;
-  --payment-success: #198754;
-  --payment-pending: #ffc107;
-  --payment-overdue: #ab2e3c;
+  --success: oklch(62% 0.17 155);
+  --warning: oklch(78% 0.16 75);
+  --warning-foreground: oklch(22% 0.02 75);
+  --warning-text: oklch(48% 0.13 60);
+  --info: oklch(58% 0.14 200);
+  --danger: oklch(57.7% 0.245 27.325);
+  --membership-gold: oklch(78% 0.16 75);
+  --membership-silver: oklch(88% 0.01 30);
+  --membership-bronze: oklch(57.7% 0.245 27.325);
+  --membership-bronze-foreground: oklch(98.5% 0 0);
+  --attendance-present: oklch(62% 0.17 155);
+  --attendance-absent: oklch(57.7% 0.245 27.325);
+  --attendance-late: oklch(78% 0.16 75);
+  --payment-success: oklch(62% 0.17 155);
+  --payment-pending: oklch(78% 0.16 75);
+  --payment-overdue: oklch(57.7% 0.245 27.325);
 }
 
 /* ==========================================================================
@@ -224,95 +224,101 @@
 .dark {
   /* Base Colors */
   color-scheme: dark;
-  --background: #14161d;
-  --foreground: #f7f7f9;
+  --background: oklch(7.5% 0.008 30);
+  --foreground: oklch(96% 0.008 30);
 
   /* Brand Colors */
-  --color-brand-primary: #af1763;
-  --color-brand-secondary: #f7f7f9;
-  --color-brand-light: #45182f;
-  --color-brand-dark: #fbcfe8;
-  --color-secondary-primary: #0d6efd;
-  --color-secondary-secondary: #0dcaf0;
-  --color-secondary-light: #122a4e;
-  --color-secondary-dark: #b6d4fe;
+  --color-brand-primary: oklch(68% 0.18 60);
+  --color-brand-secondary: oklch(96% 0.008 30);
+  --color-brand-light: oklch(23.5% 0.015 30);
+  --color-brand-dark: oklch(80% 0.12 60);
 
   /* Card Colors */
-  --card: #232731;
-  --card-foreground: #f7f7f9;
-  --card-bg: #2b303b;
-  --card-border: #414651;
-  --card-shadow: rgba(0, 0, 0, 0.32);
+  --card: oklch(19% 0.01 30);
+  --card-foreground: oklch(96% 0.008 30);
+  --card-bg: oklch(23.5% 0.012 30);
+  --card-border: oklch(28% 0.012 30);
+  --card-shadow: rgba(0, 0, 0, 0.3);
 
   /* Popover Colors */
-  --popover: #232731;
-  --popover-foreground: #f7f7f9;
+  --popover: oklch(19% 0.01 30);
+  --popover-foreground: oklch(96% 0.008 30);
 
   /* Brand Colors */
-  --primary: #af1763;
-  --primary-foreground: #ffffff;
-  --primary-hover: #c42a77;
-  --primary-light: #45182f;
-  --primary-dark: #fbcfe8;
+  --primary: oklch(68% 0.18 60);
+  --primary-foreground: oklch(7.5% 0.01 30);
+  --primary-hover: oklch(74% 0.16 60);
+  --primary-light: oklch(23.5% 0.015 30);
+  --primary-dark: oklch(80% 0.12 60);
 
-  /* Supporting Blue */
-  --secondary: #0d6efd;
-  --secondary-foreground: #ffffff;
-  --secondary-hover: #3d8bff;
-  --secondary-light: #122a4e;
-  --secondary-dark: #b6d4fe;
+  /* Warm neutral secondary surfaces */
+  --secondary: oklch(23.5% 0.012 30);
+  --secondary-foreground: oklch(96% 0.008 30);
+  --secondary-hover: oklch(28% 0.012 30);
+  --secondary-light: oklch(23.5% 0.012 30);
+  --secondary-dark: oklch(96% 0.008 30);
 
   /* Muted Colors */
-  --muted: #2b303b;
-  --muted-foreground: #d0d2d8;
+  --muted: oklch(23.5% 0.008 30);
+  --muted-foreground: oklch(55% 0.015 30);
 
   /* Accent Colors */
-  --accent: #45182f;
-  --accent-foreground: #fbcfe8;
+  --accent: oklch(23.5% 0.015 30);
+  --accent-foreground: oklch(96% 0.008 30);
 
   /* Destructive/Error */
-  --destructive: #e85d6b;
-  --destructive-foreground: #2a1015;
+  --destructive: oklch(60% 0.22 27.325);
+  --destructive-foreground: oklch(98.5% 0 0);
 
   /* Border & Input */
-  --border: #414651;
-  --input: #414651;
-  --input-bg: #232731;
-  --ring: #e65a9c;
+  --border: oklch(28% 0.012 30);
+  --input: oklch(28% 0.012 30);
+  --input-bg: oklch(19% 0.01 30);
+  --ring: oklch(68% 0.18 60);
 
   /* Chart Colors */
-  --chart-1: #e65a9c;
-  --chart-2: #6ea8fe;
-  --chart-3: #48b878;
-  --chart-4: #5ad8e8;
-  --chart-5: #ffd24d;
+  --chart-1: oklch(68% 0.18 60);
+  --chart-2: oklch(62% 0.14 200);
+  --chart-3: oklch(62% 0.17 155);
+  --chart-4: oklch(68% 0.18 285);
+  --chart-5: oklch(78% 0.16 75);
+
+  /* Sidebar Colors */
+  --sidebar: oklch(11% 0.01 30);
+  --sidebar-foreground: oklch(96% 0.008 30);
+  --sidebar-primary: oklch(68% 0.18 60);
+  --sidebar-primary-foreground: oklch(7.5% 0.01 30);
+  --sidebar-accent: oklch(20% 0.015 30);
+  --sidebar-accent-foreground: oklch(96% 0.008 30);
+  --sidebar-border: oklch(26% 0.012 30);
+  --sidebar-ring: oklch(68% 0.18 60);
 
   /* Status and membership colors */
-  --success: #48b878;
-  --warning: #ffc107;
-  --warning-foreground: #191c24;
-  --warning-text: #ffd24d;
-  --info: #6ea8fe;
-  --danger: #e85d6b;
-  --membership-gold: #ffd24d;
-  --membership-silver: #d0d2d8;
-  --membership-bronze: #e85d6b;
-  --membership-bronze-foreground: #191c24;
-  --attendance-present: #48b878;
-  --attendance-absent: #e85d6b;
-  --attendance-late: #ffc107;
-  --payment-success: #48b878;
-  --payment-pending: #ffc107;
-  --payment-overdue: #e85d6b;
+  --success: oklch(62% 0.17 155);
+  --warning: oklch(78% 0.16 75);
+  --warning-foreground: oklch(22% 0.02 75);
+  --warning-text: oklch(78% 0.16 75);
+  --info: oklch(62% 0.14 200);
+  --danger: oklch(60% 0.22 27.325);
+  --membership-gold: oklch(78% 0.16 75);
+  --membership-silver: oklch(78% 0.01 30);
+  --membership-bronze: oklch(60% 0.22 27.325);
+  --membership-bronze-foreground: oklch(98.5% 0 0);
+  --attendance-present: oklch(62% 0.17 155);
+  --attendance-absent: oklch(60% 0.22 27.325);
+  --attendance-late: oklch(78% 0.16 75);
+  --payment-success: oklch(62% 0.17 155);
+  --payment-pending: oklch(78% 0.16 75);
+  --payment-overdue: oklch(60% 0.22 27.325);
 
   /* Text Colors */
-  --text-primary: #f7f7f9;
-  --text-secondary: #d0d2d8;
-  --text-muted: #a0a4ad;
-  --text-disabled: #777d88;
+  --text-primary: oklch(96% 0.008 30);
+  --text-secondary: oklch(78% 0.01 30);
+  --text-muted: oklch(55% 0.015 30);
+  --text-disabled: oklch(42% 0.015 30);
 
   /* Surface Colors */
-  --surface-hover: #343a46;
+  --surface-hover: oklch(28% 0.012 30);
   --overlay: rgba(0, 0, 0, 0.72);
 }
 

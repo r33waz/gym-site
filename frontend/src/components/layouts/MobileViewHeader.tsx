@@ -51,11 +51,11 @@ const MobileViewHeader = () => {
               onClick={() => navigate("/register")}
               className={`
               cursor-pointer gap-2 py-2.5 font-medium
-              bg-secondary/15 text-foreground
-              focus:bg-secondary/25 focus:text-foreground
+              bg-primary/15 text-primary
+              focus:bg-primary/25 focus:text-primary
             `}
             >
-              <UserPlus className="size-4" />
+              <UserPlus className="size-4 text-primary" />
               Sign Up
             </DropdownMenuItem>
           </DropdownMenuContent>

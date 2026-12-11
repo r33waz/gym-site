@@ -27,9 +27,9 @@ const CustomSidebarTrigger = () => {
       size="icon"
       onClick={toggleSidebar}
       className={cn(
-        "absolute z-50 top-3 h-8 w-8 rounded-full border bg-background p-0 shadow-sm transition-transform",
+        "absolute z-50 top-3 h-8 w-8 rounded-full border p-0 shadow-sm transition-transform",
         sidebarOpen ? "-left-5" : "left-3",
-        "active:scale-95 text-primary hover:bg-primary hover:text-primary-foreground",
+        "border-primary bg-primary text-primary-foreground active:scale-95 hover:bg-primary-hover hover:text-primary-foreground",
       )}
     >
       {sidebarOpen ? (
