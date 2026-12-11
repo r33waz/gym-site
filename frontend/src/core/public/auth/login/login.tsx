@@ -1,4 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
+import { useRef, useState } from "react";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 import LanguageTrans from "@/components/common/LanguageTrans";
 import { getTextByLanguage } from "@/i18n/i18n";
@@ -13,10 +15,13 @@ import { useLogin } from "../service";
 
 const Login = () => {
   const navigate = useNavigate();
-
   const { t } = useTranslation();
-
   const { mutate: loginUser, isPending } = useLogin();
+
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+  const turnstileRef = useRef<TurnstileInstance>(null);
 
   const loginForm = useForm<LoginFormValues>({
     resolver: yupResolver(loginSchema),
@@ -50,9 +55,31 @@ const Login = () => {
   ];
 
   const handleLogin = async (data: LoginFormValues) => {
-    loginUser(data, {
+    setErrorMessage(null);
+
+    if (!turnstileToken) {
+      setErrorMessage(
+        getTextByLanguage(
+          "Please complete the security check before logging in.",
+          "लगइन गर्नु अघि सुरक्षा जाँच पूरा गर्नुहोस्।",
+        ),
+      );
+      return;
+    }
+
+    const payload = {
+      ...data,
+      turnstileToken: turnstileToken,
+    };
+
+    loginUser(payload, {
       onSuccess() {
         navigate("/dashboard");
+      },
+      onError(error: any) {
+        setErrorMessage(error?.message || "Login authentication failed.");
+        turnstileRef.current?.reset();
+        setTurnstileToken(null);
       },
     });
   };
@@ -77,7 +104,6 @@ const Login = () => {
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-primary">
                 ✓
               </span>
-
               {getTextByLanguage(
                 "Manage Members",
                 "सदस्यहरू व्यवस्थापन गर्नुहोस्",
@@ -88,7 +114,6 @@ const Login = () => {
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-primary">
                 ✓
               </span>
-
               {getTextByLanguage(
                 "Track Attendance",
                 "उपस्थिति ट्र्याक गर्नुहोस्",
@@ -99,7 +124,6 @@ const Login = () => {
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-primary">
                 ✓
               </span>
-
               {getTextByLanguage(
                 "Monitor Payments",
                 "भुक्तानी अनुगमन गर्नुहोस्",
@@ -141,6 +165,52 @@ const Login = () => {
                 loading={isPending}
                 btnclass="w-full"
               />
+
+              {turnstileSiteKey ? (
+                <div className="mt-4 flex justify-center">
+                  <Turnstile
+                    ref={turnstileRef}
+                    siteKey={turnstileSiteKey}
+                    onSuccess={(capturedToken: string) => {
+                      setTurnstileToken(capturedToken);
+                      setErrorMessage(null);
+                    }}
+                    onExpire={() => {
+                      setTurnstileToken(null);
+                    }}
+                    onError={() => {
+                      setTurnstileToken(null);
+                      setErrorMessage(
+                        getTextByLanguage(
+                          "Security check could not load. Please refresh and try again.",
+                          "सुरक्षा जाँच लोड हुन सकेन। कृपया रिफ्रेस गरेर पुनः प्रयास गर्नुहोस्।",
+                        ),
+                      );
+                    }}
+                    options={{
+                      appearance: "always",
+                      execution: "render",
+                      theme: "auto",
+                    }}
+                  />
+                </div>
+              ) : (
+                <p className="mt-4 text-sm text-red-600" role="alert">
+                  {getTextByLanguage(
+                    "Security check is not configured.",
+                    "सुरक्षा जाँच कन्फिगर गरिएको छैन।",
+                  )}
+                </p>
+              )}
+
+              {errorMessage && (
+                <p
+                  className="mt-4 text-sm p-2 rounded text-red-600 bg-red-50 dark:bg-red-950/20 border border-red-200/40"
+                  role="alert"
+                >
+                  {errorMessage}
+                </p>
+              )}
             </div>
 
             <div className="mt-5 flex justify-end">
