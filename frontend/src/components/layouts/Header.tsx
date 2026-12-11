@@ -3,7 +3,7 @@ import MobileViewHeader from "./MobileViewHeader";
 
 const Header = () => {
   return (
-    <div className="border px-4 md:px-6">
+    <div className="border-b border-border bg-background px-4 md:px-6 dark:bg-sidebar">
       <div className="hidden md:block">
         <DesktopHeader />
       </div>

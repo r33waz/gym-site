@@ -118,7 +118,6 @@ export class AuthService {
       throw new ConflictException('Email already exists');
     }
 
-
     const hashedPassword = await generatePassword(createAuthDto?.password);
 
     try {
@@ -201,7 +200,7 @@ export class AuthService {
     };
   }
 
-  async refreshToken(oldToken: string, userAgent?: string, ipAddress?: string) {
+  async refreshToken(oldToken: string, userAgent?: string, ipAddress?: string | undefined) {
     const tokenHash = this.hashToken(oldToken);
 
     return this.dataSource.transaction(async (manager) => {

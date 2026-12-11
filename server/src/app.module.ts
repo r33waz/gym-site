@@ -8,9 +8,9 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthModule } from './module/auth/auth.module';
 import { UserModule } from './module/user/user.module';
-import { HealthController } from './health/health.controller';
 import { RedisModule } from './module/common/redis/redis.module';
 import configuration from './constant/configuration';
+import { HealthController } from './module/common/health/health.controller';
 
 @Module({
   imports: [

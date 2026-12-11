@@ -14,7 +14,7 @@ const DashboardTest = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-6 border border-red-500">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Dashboard test route</h1>
         <Button

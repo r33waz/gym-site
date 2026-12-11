@@ -7,12 +7,14 @@ import {
   Req,
   Res,
   UseGuards,
+  Get,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { CreateAuthtDto } from './dto/create-auth.dto';
 import { ConfigService } from '@nestjs/config';
 import { LoginDto } from './dto/login.dto';
-import { Request, Response } from 'express';
+import { Request, response, Response } from 'express';
 import {
   ACCESS_COOKIE,
   getAccessCookieClearOptions,
@@ -25,7 +27,7 @@ import { Throttle } from '@nestjs/throttler';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guard/jwt-auth.guard';
 
-@ApiTags("Auths-apis")
+@ApiTags('Auths-apis')
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -72,22 +74,44 @@ export class AuthController {
     };
   }
 
+  @Get('refresh-token')
+  @HttpCode(HttpStatus.OK)
+  async refreshToken(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    const oldRefreshToken = request.cookies?.[REFRESH_COOKIE];
+    if (!oldRefreshToken) {
+      throw new UnauthorizedException('Refresh token missing');
+    }
+
+    const userIp = request.ip;
+    const userAgent = request?.headers['user-agent'] ?? undefined;
+
+    const result = await this.authService.refreshToken(oldRefreshToken, userIp, userAgent);
+
+    response.cookie(
+      ACCESS_COOKIE,
+      result.tokens.accessToken,
+      getAccessCookieOptions(this.configService),
+    );
+    response.cookie(
+      REFRESH_COOKIE,
+      result.tokens.refreshToken,
+      getRefreshCookieOptions(this.configService),
+    );
+
+    return 
+  }
+
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
     const refreshToken = request?.cookies?.[REFRESH_COOKIE];
+
     if (refreshToken) {
       await this.authService.logout(refreshToken);
     }
 
-    response.clearCookie(
-      ACCESS_COOKIE,
-      getAccessCookieClearOptions(this.configService),
-    );
-    response.clearCookie(
-      REFRESH_COOKIE,
-      getRefreshCookieClearOptions(this.configService),
-    );
+    response.clearCookie(ACCESS_COOKIE, getAccessCookieClearOptions(this.configService));
+    response.clearCookie(REFRESH_COOKIE, getRefreshCookieClearOptions(this.configService));
 
     return {
       message: 'Logout successful',

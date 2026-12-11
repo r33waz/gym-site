@@ -59,22 +59,22 @@ const Login = () => {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-background">
-      <div className="hidden lg:flex bg-primary p-12 xl:p-16 flex-col justify-center">
+      <div className="hidden lg:flex bg-background dark:bg-card border-r border-border p-12 xl:p-16 flex-col justify-center">
         <div className="max-w-lg mx-auto w-full">
-          <h1 className="text-4xl xl:text-5xl font-bold text-white leading-tight">
+          <h1 className="text-4xl xl:text-5xl font-bold text-foreground leading-tight">
             {getTextByLanguage("Welcome Back 💪", "फेरि स्वागत छ 💪")}
           </h1>
 
-          <p className="mt-5 text-base xl:text-lg text-white/80 leading-relaxed">
+          <p className="mt-5 text-base xl:text-lg text-muted-foreground leading-relaxed">
             {getTextByLanguage(
               "Track your workouts, manage memberships, and stay consistent.",
               "आफ्नो अभ्यास ट्र्याक गर्नुहोस्, सदस्यता व्यवस्थापन गर्नुहोस्, र निरन्तर रहनुहोस्।",
             )}
           </p>
 
-          <div className="mt-10 space-y-4 text-sm text-white/90">
+          <div className="mt-10 space-y-4 text-sm text-muted-foreground">
             <p className="flex items-center gap-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-primary">
                 ✓
               </span>
 
@@ -85,7 +85,7 @@ const Login = () => {
             </p>
 
             <p className="flex items-center gap-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-primary">
                 ✓
               </span>
 
@@ -96,7 +96,7 @@ const Login = () => {
             </p>
 
             <p className="flex items-center gap-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-primary">
                 ✓
               </span>
 

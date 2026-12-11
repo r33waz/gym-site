@@ -45,6 +45,9 @@ export const useLogin = () => {
       apiRequest<BackendResponse<SuccessResponse>>({
         apiDetails: authApi.login,
         requestData: payload,
+        extraConfig: {
+          skipAuthRefresh: true,
+        },
       }),
     meta: {
       disableSuccessToast: false,
@@ -81,6 +84,9 @@ export const useLogout = () => {
     mutationFn: () =>
       apiRequest<BackendResponse<SuccessResponse>>({
         apiDetails: authApi.logout,
+        extraConfig: {
+          skipAuthRefresh: true,
+        },
       }),
     meta: {
       disableSuccessToast: false,

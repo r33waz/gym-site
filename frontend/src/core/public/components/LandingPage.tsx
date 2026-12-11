@@ -83,7 +83,7 @@ const LandingPage = () => {
 
           <h1 className="font-poppins text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-6 max-w-3xl mx-auto">
             {getTextByLanguage("Run your gym", "आफ्नो जिम चलाउनुहोस्")}{" "}
-            <span className="bg-linear-to-br from-green-primary to-green-secondary bg-clip-text text-transparent">
+            <span className="text-secondary-dark dark:text-secondary">
               {getTextByLanguage("smarter", "बुद्धिमानीपूर्वक")}
             </span>
             {getTextByLanguage(", not harder", "गाह्रो नभई")}
@@ -123,12 +123,6 @@ const LandingPage = () => {
           </p>
         </div>
 
-        {/* Background glow */}
-        <div
-          aria-hidden="true"
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full opacity-10 blur-3xl pointer-events-none"
-          style={{ background: "var(--primary)" }}
-        />
       </section>
 
       {/* Features */}
@@ -170,14 +164,14 @@ const LandingPage = () => {
 
       {/* CTA */}
       <section className="max-w-5xl mx-auto px-6 pb-24">
-        <div className="gradient-primary rounded-2xl px-8 py-14 text-center">
-          <h2 className="font-poppins text-2xl sm:text-3xl font-bold text-white mb-3">
+        <div className="rounded-2xl bg-secondary px-8 py-14 text-center text-secondary-foreground">
+          <h2 className="font-poppins text-2xl sm:text-3xl font-bold mb-3">
             {getTextByLanguage(
               "Ready to modernize your gym?",
               "आफ्नो जिम आधुनिक बनाउन तयार हुनुहुन्छ?",
             )}
           </h2>
-          <p className="text-white/80 mb-8 max-w-md mx-auto">
+          <p className="mb-8 max-w-md mx-auto">
             {getTextByLanguage(
               "Set up your gym in minutes and try every feature free for 5 days.",
               "मिनेटैमा आफ्नो जिम सेटअप गर्नुहोस् र ५ दिनसम्म सबै सुविधा निःशुल्क प्रयोग गर्नुहोस्।",
@@ -185,7 +179,7 @@ const LandingPage = () => {
           </p>
           <Link
             to=""
-            className="inline-flex items-center gap-2 px-6 py-3 bg-white text-primary-dark rounded-lg text-sm font-semibold hover:bg-white/90 transition-colors font-poppins"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-background text-foreground rounded-lg text-sm font-semibold hover:bg-accent transition-colors font-poppins"
           >
             {getTextByLanguage(
               "Create Your Gym",
@@ -200,8 +194,8 @@ const LandingPage = () => {
       <footer className="border-t border-border">
         <div className="max-w-7xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-md gradient-primary flex items-center justify-center">
-              <Dumbbell size={14} className="text-white" />
+            <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center">
+              <Dumbbell size={14} className="text-primary-foreground" />
             </div>
             <span className="font-poppins font-medium text-sm">Gym Site</span>
           </div>

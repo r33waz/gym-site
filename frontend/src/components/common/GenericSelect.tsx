@@ -27,7 +27,7 @@ const GenericSelect = (props: SelectProps) => {
       <>
         <div className="flex flex-col gap-1">
           <Label htmlFor={name} className="text-md">
-            {label} {isRequired && <span className="text-red-500">*</span>}
+            {label} {isRequired && <span className="text-destructive">*</span>}
           </Label>
           <Controller
             control={control}
@@ -69,7 +69,7 @@ const GenericSelect = (props: SelectProps) => {
     <>
       <div className="flex flex-col gap-1">
         <Label htmlFor={name} className="text-md">
-          {label} {isRequired && <span className="text-red-500">*</span>}
+          {label} {isRequired && <span className="text-destructive">*</span>}
         </Label>
         <Select
           value={

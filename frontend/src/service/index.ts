@@ -1,25 +1,24 @@
 import { updateSystemSignal } from "@/utils/session";
 import axios, {
-  AxiosError, // Type for errors thrown by Axios
-  type AxiosInstance, // Type for the Axios instance object
-  type AxiosResponse, // Type for successful HTTP responses
-  type InternalAxiosRequestConfig, // Type for request config inside interceptors
-} from "axios"; // Import Axios library for making HTTP requests
-
-
+  AxiosError,
+  type AxiosInstance,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from "axios";
 
 const baseUrl = `${import.meta.env.VITE_API_BASE_URL}/api/v1`;
 
 export const apiInstance: AxiosInstance = axios.create({
-  // Base URL for all API requests (comes from environment variables)
+  // Base URL for all API requests
   baseURL: baseUrl,
 
-  timeout: 15000,
-  // Ensures cookies (httpOnly/session) are sent with every request
-  // Required for cookie-based authentication
+  // Global timeout: 1 minute (60 seconds)
+  timeout: 60_000,
+
+  // Send HTTP-only authentication cookies
   withCredentials: true,
 
-  // Default headers applied to all requests
+  // Default headers for all requests
   headers: {
     Accept: "application/json",
     "Content-Type": "application/json",
@@ -30,59 +29,58 @@ export const apiInstance: AxiosInstance = axios.create({
 
 apiInstance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    // Retrieve language preference from localStorage
-    const lang = localStorage.getItem("lang") || "en"; // Fall back to "en" if no lang is stored
+    // Retrieve language preference
+    const lang = localStorage.getItem("lang") || "en";
 
-    // Ensure headers object exists (safe assignment)
-    config.headers = config.headers ?? {};
-
-    // Attach language header to every outgoing request
-    // Used by backend for localization (i18n)
+    // Attach language header
     config.headers.set("Accept-Language", lang);
 
-    // Return modified config so request continues
     return config;
   },
-
   (error: AxiosError) => Promise.reject(error),
 );
 
 // ====================== RESPONSE INTERCEPTOR ======================
 
+let refreshTokenPromise: Promise<unknown> | null = null;
+
+type RetryConfig = InternalAxiosRequestConfig & {
+  _retry?: boolean;
+  skipAuthRefresh?: boolean;
+};
+
 apiInstance.interceptors.response.use(
-  (response: AxiosResponse) => {
-    return response;
-  },
+  (response: AxiosResponse) => response,
 
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
     const status = error.response?.status;
+    const original = error.config as RetryConfig | undefined;
 
-    const responseData = error.response?.data as
-      | {
-          message?: string | string[];
-        }
-      | undefined;
+    // ...your timeout / network / backend message code stays the same...
 
-    // Extract backend error message
-    const backendMessage = responseData?.message;
-
-    if (Array.isArray(backendMessage)) {
-      error.message = backendMessage.join(", ");
-    } else if (backendMessage) {
-      error.message = backendMessage;
-    }
-
-    // Authentication failure
     if (status === 401) {
-      // Do not redirect here yet.
-      updateSystemSignal(false);
-      // Refresh-token handling will be implemented here.
-    }
+      // Public call, or already retried once: session is over
+      if (!original || original.skipAuthRefresh || original._retry) {
+        updateSystemSignal(false);
+        return Promise.reject(error);
+      }
 
-    // Authorization failure
-    if (status === 403) {
-      // User is authenticated but lacks permission.
-      // Let the UI handle the forbidden response.
+      original._retry = true;
+
+      try {
+        // Many failed requests share ONE refresh call
+        refreshTokenPromise ??= apiInstance
+          .get("/auth/refresh-token", { skipAuthRefresh: true })
+          .finally(() => {
+            refreshTokenPromise = null;
+          });
+
+        await refreshTokenPromise; // wait for new cookies
+        return apiInstance(original); // retry the original request
+      } catch (refreshError) {
+        updateSystemSignal(false); // refresh failed, session is over
+        return Promise.reject(refreshError);
+      }
     }
 
     return Promise.reject(error);

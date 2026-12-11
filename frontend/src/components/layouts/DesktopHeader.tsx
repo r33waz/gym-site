@@ -4,6 +4,7 @@ import { Button } from "../ui/button";
 import Logo from "@/assets/Images/Gemini_Generated_Image_elp71melp71melp7.png";
 import LanguageTrans from "../common/LanguageTrans";
 import { useTranslation } from "react-i18next";
+import ThemeToggle from "../common/ThemeSwitcher";
 
 const DesktopHeader = () => {
   const { t } = useTranslation();
@@ -11,10 +12,10 @@ const DesktopHeader = () => {
 
   return (
     <div className="flex justify-between flex-wrap py-2">
-      <Link to={""}>
-        <img src={Logo} alt="Logo" className="w-12 h-10" />
-      </Link>
+      <div>
+      </div>
       <div className="flex items-center gap-2">
+        <ThemeToggle/>
         <LanguageTrans />
 
         <Button
@@ -23,8 +24,8 @@ const DesktopHeader = () => {
           className={`
             gap-2 border-2 border-primary/30 text-primary
             hover:border-primary hover:bg-primary/5 hover:text-primary
-            dark:border-white/30 dark:text-white
-            dark:hover:border-white dark:hover:bg-white/10
+            dark:border-foreground/30 dark:text-foreground
+            dark:hover:border-foreground dark:hover:bg-foreground/10
             transition-all duration-300
           `}
         >
@@ -35,17 +36,8 @@ const DesktopHeader = () => {
         <Button
           onClick={() => navigate("/register")}
           className={`
-    gap-2 border-2 font-medium
-    border-green-primary/20 dark:border-green-primary/30
-    bg-gradient-to-r from-green-primary/10 to-green-secondary/10
-    text-primary
-    hover:border-transparent
-    hover:from-green-primary hover:to-green-secondary
-    hover:text-white
-    dark:from-green-primary/20 dark:to-green-secondary/20
-    dark:text-white
-    dark:hover:from-green-primary dark:hover:to-green-secondary
-    dark:hover:text-white
+    gap-2 border-2 border-secondary bg-secondary text-secondary-foreground font-medium
+    hover:border-secondary-hover hover:bg-secondary-hover
     transition-all duration-300
   `}
         >
