@@ -19,6 +19,7 @@ const Login = () => {
   const { mutate: loginUser, isPending } = useLogin();
 
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [isVerifyingCaptcha, setIsVerifyingCaptcha] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
   const turnstileRef = useRef<TurnstileInstance>(null);
@@ -162,7 +163,7 @@ const Login = () => {
                 form={loginForm}
                 onSubmit={handleLogin}
                 submitButtonText={getTextByLanguage("Login", "लगइन")}
-                loading={isPending}
+                loading={isPending || isVerifyingCaptcha}
                 btnclass="w-full"
               />
 
@@ -173,13 +174,16 @@ const Login = () => {
                     siteKey={turnstileSiteKey}
                     onSuccess={(capturedToken: string) => {
                       setTurnstileToken(capturedToken);
+                      setIsVerifyingCaptcha(false); // Turnstile complete! Enable button.
                       setErrorMessage(null);
                     }}
                     onExpire={() => {
                       setTurnstileToken(null);
+                      setIsVerifyingCaptcha(true); // Token expired! Disable button.
                     }}
                     onError={() => {
                       setTurnstileToken(null);
+                      setIsVerifyingCaptcha(false); // Enable so they can try re-submitting to show error
                       setErrorMessage(
                         getTextByLanguage(
                           "Security check could not load. Please refresh and try again.",
@@ -188,6 +192,10 @@ const Login = () => {
                       );
                     }}
                     options={{
+                      // there are the options of the apperance
+                      // "always" ,it always shows the captcha for the user to solve it
+                      // "execute" , it executes the captcha in the background and only shows it if it suspects the user is a bot
+                      // "interaction-only" , it only shows the captcha if the user interacts with the page in a way that is suspicious
                       appearance: "always",
                       execution: "render",
                       theme: "auto",
@@ -203,14 +211,14 @@ const Login = () => {
                 </p>
               )}
 
-              {errorMessage && (
+              {/* {errorMessage && (
                 <p
                   className="mt-4 text-sm p-2 rounded text-red-600 bg-red-50 dark:bg-red-950/20 border border-red-200/40"
                   role="alert"
                 >
                   {errorMessage}
                 </p>
-              )}
+              )} */}
             </div>
 
             <div className="mt-5 flex justify-end">
