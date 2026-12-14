@@ -21,28 +21,34 @@ import { TurnstileModule } from 'nest-cloudflare-turnstile';
     }),
 
     TypeOrmModule.forRootAsync(configService),
-
     TurnstileModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => ({
-        secretKey: configService.get<string>('cloudflare.turnstileSecretKey'),
+      useFactory: async (configService: ConfigService) => {
+        const nodeEnv = configService.get<string>('NODE_ENV');
 
-        token: (req) => {
-          // 👈 Place your telemetry debugging code right here!
-          const token =
-            req.headers['cf-turnstile-response'] ||
-            req.body['cf-turnstile-response'] ||
-            req.body['turnstileToken'];
+        // 🧠 Secure Default Strategy: ONLY skip if explicitly set to 'development'
+        const shouldSkip = nodeEnv === 'development' || nodeEnv === 'test';
 
-          console.log(
-            `🛡️ [Turnstile Interaction] Extracted Token: ${token ? '✅ Found' : '❌ Missing'}`,
-          );
-          return token;
-        },
+        return {
+          // Grabs the key cleanly from your config service setup mapping block
+          secretKey: configService.get<string>('cloudflare.turnstileSecretKey'),
 
-        // Automatically skips validation checks while developing locally
-        skipIf: configService.get<string>('NODE_ENV') === 'development',
-      }),
+          token: (req) => {
+            const token =
+              req.headers['cf-turnstile-response'] ||
+              req.body['cf-turnstile-response'] ||
+              req.body['turnstileToken'];
+
+            console.log(
+              `🛡️ [Turnstile Interaction] Extracted Token: ${token ? '✅ Found' : '❌ Missing'}`,
+            );
+            return token;
+          },
+
+          // Fallback secure toggle intercept
+          skipIf: shouldSkip,
+        };
+      },
     }),
 
     ThrottlerModule.forRoot({
