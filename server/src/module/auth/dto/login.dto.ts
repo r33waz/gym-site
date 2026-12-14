@@ -7,4 +7,8 @@ export class LoginDto {
 
   @IsString()
   password: string;
+
+  @IsString()
+  @IsNotEmpty()
+  turnstileToken: string;
 }

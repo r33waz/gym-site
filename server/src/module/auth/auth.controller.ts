@@ -26,6 +26,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guard/jwt-auth.guard';
+import { TurnstileGuard } from '../../common/guard/turnstileGuard.guard';
 
 @ApiTags('Auths-apis')
 @Controller('auth')
@@ -44,6 +45,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @UseGuards(TurnstileGuard)
   @HttpCode(HttpStatus.OK)
   @Throttle({
     short: { limit: 5, ttl: 1000 },
@@ -51,9 +53,11 @@ export class AuthController {
     long: { limit: 100, ttl: 60000 },
   })
   async login(
-    @Body() dto: LoginDto,
+    @Body()
+    dto: LoginDto,
     @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
+    @Res({ passthrough: true })
+    response: Response,
   ) {
     const result = await this.authService.login(dto, request.headers['user-agent'], request.ip);
 
@@ -98,7 +102,7 @@ export class AuthController {
       getRefreshCookieOptions(this.configService),
     );
 
-    return 
+    return;
   }
 
   @Post('logout')
