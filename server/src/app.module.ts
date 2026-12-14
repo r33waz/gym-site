@@ -24,13 +24,11 @@ import { TurnstileModule } from 'nest-cloudflare-turnstile';
     TurnstileModule.forRootAsync({
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => {
-        const nodeEnv = configService.get<string>('NODE_ENV');
-
-        // 🧠 Secure Default Strategy: ONLY skip if explicitly set to 'development'
-        const shouldSkip = nodeEnv === 'development' || nodeEnv === 'test';
+        //  get environment string using your exact configuration namespace layout path!
+        const currentEnv = configService.get<string>('app.env');
+        const shouldSkip = currentEnv === 'development' || currentEnv === 'test';
 
         return {
-          // Grabs the key cleanly from your config service setup mapping block
           secretKey: configService.get<string>('cloudflare.turnstileSecretKey'),
 
           token: (req) => {
@@ -45,7 +43,6 @@ import { TurnstileModule } from 'nest-cloudflare-turnstile';
             return token;
           },
 
-          // Fallback secure toggle intercept
           skipIf: shouldSkip,
         };
       },
