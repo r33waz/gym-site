@@ -1,5 +1,5 @@
 import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { configService } from './config/database/database.config';
@@ -11,6 +11,7 @@ import { UserModule } from './module/user/user.module';
 import { RedisModule } from './module/common/redis/redis.module';
 import configuration from './constant/configuration';
 import { HealthController } from './module/common/health/health.controller';
+import { TurnstileModule } from 'nest-cloudflare-turnstile';
 
 @Module({
   imports: [
@@ -20,6 +21,29 @@ import { HealthController } from './module/common/health/health.controller';
     }),
 
     TypeOrmModule.forRootAsync(configService),
+
+    TurnstileModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: async (configService: ConfigService) => ({
+        secretKey: configService.get<string>('cloudflare.turnstileSecretKey'),
+
+        token: (req) => {
+          // 👈 Place your telemetry debugging code right here!
+          const token =
+            req.headers['cf-turnstile-response'] ||
+            req.body['cf-turnstile-response'] ||
+            req.body['turnstileToken'];
+
+          console.log(
+            `🛡️ [Turnstile Interaction] Extracted Token: ${token ? '✅ Found' : '❌ Missing'}`,
+          );
+          return token;
+        },
+
+        // Automatically skips validation checks while developing locally
+        skipIf: configService.get<string>('NODE_ENV') === 'development',
+      }),
+    }),
 
     ThrottlerModule.forRoot({
       throttlers: [
