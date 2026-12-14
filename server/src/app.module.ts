@@ -31,11 +31,11 @@ import { TurnstileModule } from 'nest-cloudflare-turnstile';
         return {
           secretKey: configService.get<string>('cloudflare.turnstileSecretKey'),
 
-          token: (req) => {
+          tokenResponse: (req) => {
             const token =
-              req.headers['cf-turnstile-response'] ||
-              req.body['cf-turnstile-response'] ||
-              req.body['turnstileToken'];
+              req.headers?.['cf-turnstile-response'] ||
+              req.body?.['cf-turnstile-response'] ||
+              req.body?.['turnstileToken'];
 
             console.log(
               `🛡️ [Turnstile Interaction] Extracted Token: ${token ? '✅ Found' : '❌ Missing'}`,
