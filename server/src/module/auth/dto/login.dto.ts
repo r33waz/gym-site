@@ -10,5 +10,5 @@ export class LoginDto {
 
   @IsString()
   @IsNotEmpty()
-  turnstileToken: string;
+  "cf-turnstile-response": string;
 }
