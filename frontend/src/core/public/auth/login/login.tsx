@@ -70,7 +70,7 @@ const Login = () => {
 
     const payload = {
       ...data,
-      turnstileToken: turnstileToken,
+      "cf-turnstile-response": turnstileToken,
     };
 
     loginUser(payload, {
