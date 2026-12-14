@@ -45,5 +45,6 @@ export default () => ({
   },
   cloudflare: {
     turnstileSecretKey: process.env.TURNSTILE_SECRET_KEY || '',
+    cloudfareVerifyUrl: process.env.CLOUDFARE_VERIFY_URL,
   },
 });
