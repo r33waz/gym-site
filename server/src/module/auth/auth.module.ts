@@ -11,6 +11,7 @@ import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { StringValue } from 'ms';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { TurnstileGuard } from '../../common/guard/turnstileGuard.guard';
 
 @Module({
   imports: [
@@ -41,6 +42,6 @@ import { JwtStrategy } from './strategies/jwt.strategy';
   ],
 
   controllers: [AuthController],
-  providers: [AuthService,JwtStrategy],
+  providers: [AuthService, JwtStrategy, TurnstileGuard],
 })
 export class AuthModule {}

@@ -11,7 +11,6 @@ import { UserModule } from './module/user/user.module';
 import { RedisModule } from './module/common/redis/redis.module';
 import configuration from './constant/configuration';
 import { HealthController } from './module/common/health/health.controller';
-import { TurnstileModule } from 'nest-cloudflare-turnstile';
 
 @Module({
   imports: [
@@ -21,32 +20,6 @@ import { TurnstileModule } from 'nest-cloudflare-turnstile';
     }),
 
     TypeOrmModule.forRootAsync(configService),
-    TurnstileModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => {
-        //  get environment string using your exact configuration namespace layout path!
-        const currentEnv = configService.get<string>('app.env');
-        const shouldSkip = currentEnv === 'development' || currentEnv === 'test';
-
-        return {
-          secretKey: configService.get<string>('cloudflare.turnstileSecretKey'),
-
-          tokenResponse: (req) => {
-            const token =
-              req.headers?.['cf-turnstile-response'] ||
-              req.body?.['cf-turnstile-response'] ||
-              req.body?.['turnstileToken'];
-
-            console.log(
-              `🛡️ [Turnstile Interaction] Extracted Token: ${token ? '✅ Found' : '❌ Missing'}`,
-            );
-            return token;
-          },
-
-          skipIf: shouldSkip,
-        };
-      },
-    }),
 
     ThrottlerModule.forRoot({
       throttlers: [

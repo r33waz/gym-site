@@ -3,39 +3,41 @@ import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class TurnstileGuard implements CanActivate {
-  private readonly configService: ConfigService;
+  constructor(private readonly configService: ConfigService) {}
+
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
     const turnstileToken =
-      request.headers['cf-turnstile-response'] ||
-      request.body['cf-turnstile-response'] ||
-      request.body['turnstileToken'];
+      request.headers?.['cf-turnstile-response'] ||
+      request.body?.['cf-turnstile-response'] ||
+      request.body?.['turnstileToken'];
 
     if (!turnstileToken) {
-      throw new Error('Security verification token is missing.');
+      throw new ForbiddenException('Security verification token is missing.');
     }
 
-    const userIp = request.ip || request.headers['x-forward-for'];
+    const userIp = request.ip || request.headers['x-forwarded-for'];
+
+    const verifyUrl = this.configService.getOrThrow<string>('cloudflare.cloudfareVerifyUrl');
+    const secretKey = this.configService.getOrThrow<string>('cloudflare.turnstileSecretKey');
 
     try {
-      const response = await fetch(
-        this.configService.getOrThrow<string>('cloudflare.turnstileSecretKey'),
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            secret: this.configService.getOrThrow<string>('cloudflare.cloudfareVerifyUrl'),
-            response: turnstileToken,
-            remoteip: userIp,
-          }),
+      const response = await fetch(verifyUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
-      );
-      const data = (await response.json()) as { success: boolean; error?: string[] };
+        body: JSON.stringify({
+          secret: secretKey,
+          response: turnstileToken,
+          remoteip: userIp,
+        }),
+      });
 
-      // if the is no data in response
-      if (!data.success) {
+      const data = (await response.json()) as { success: boolean; 'error-codes'?: string[] };
+      console.log("🚀 ~ TurnstileGuard ~ canActivate ~ data:", data)
+
+      if (!response.ok || !data.success) {
         throw new ForbiddenException(
           `Security verification failed: ${data['error-codes']?.join(', ') || 'Unknown Bot'}`,
         );
@@ -46,7 +48,7 @@ export class TurnstileGuard implements CanActivate {
       if (error instanceof ForbiddenException) {
         throw error;
       }
-      throw new ForbiddenException('Security verification failed , Please try later sometime');
+      throw new ForbiddenException('Security verification failed. Please try again later.');
     }
   }
 }
