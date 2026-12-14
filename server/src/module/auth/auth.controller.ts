@@ -26,7 +26,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guard/jwt-auth.guard';
-import { TurnstileGuard } from '../../common/guard/turnstileGuard.guard';
+import { TurnstileCaptcha } from 'nest-cloudflare-turnstile'; 
 
 @ApiTags('Auths-apis')
 @Controller('auth')
@@ -45,7 +45,7 @@ export class AuthController {
   }
 
   @Post('login')
-  @UseGuards(TurnstileGuard)
+  @TurnstileCaptcha()
   @HttpCode(HttpStatus.OK)
   @Throttle({
     short: { limit: 5, ttl: 1000 },
