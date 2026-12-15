@@ -27,6 +27,8 @@ interface DynamicFormProps<T extends FieldValues> {
   loading?: boolean;
   btnVariant?: ButtonProps["variant"];
   onCancel?: () => void;
+
+  disabled?: boolean;
 }
 
 const COL_SPAN_CLASSES: Record<number, string> = {
@@ -49,6 +51,7 @@ export function DynamicForm<T extends FieldValues>({
   btnclass,
   loading = false,
   btnVariant,
+  disabled,
   onCancel,
 }: DynamicFormProps<T>) {
   return (
@@ -112,6 +115,7 @@ export function DynamicForm<T extends FieldValues>({
             className={cn("px-5 w-full", btnclass)}
             loading={loading}
             variant={btnVariant}
+            disabled={loading || disabled}
           >
             {submitButtonText}
           </Button>

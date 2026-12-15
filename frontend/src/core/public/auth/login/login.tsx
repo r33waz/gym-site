@@ -164,6 +164,12 @@ const Login = () => {
                 onSubmit={handleLogin}
                 submitButtonText={getTextByLanguage("Login", "लगइन")}
                 loading={isPending || isVerifyingCaptcha}
+                disabled={
+                  isPending ||
+                  isVerifyingCaptcha ||
+                  !turnstileToken ||
+                  !!errorMessage
+                }
                 btnclass="w-full"
               />
 
