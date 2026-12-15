@@ -14,7 +14,7 @@ import { AuthService } from './auth.service';
 import { CreateAuthtDto } from './dto/create-auth.dto';
 import { ConfigService } from '@nestjs/config';
 import { LoginDto } from './dto/login.dto';
-import { Request, response, Response } from 'express';
+import { Request, Response } from 'express';
 import {
   ACCESS_COOKIE,
   getAccessCookieClearOptions,
@@ -23,10 +23,10 @@ import {
   getRefreshCookieOptions,
   REFRESH_COOKIE,
 } from './utils/auth-cookie.config';
-import { Throttle } from '@nestjs/throttler';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guard/jwt-auth.guard';
-import { TurnstileGuard } from '../../common/guard/turnstileGuard.guard';
+import { TurnstileGuard } from '../../shared/guard/turnstileGuard.guard';
+import { UserThrottlerGuard } from '../../shared/guard/throttleGuratd.guard';
 
 @ApiTags('Auths-apis')
 @Controller('auth')
@@ -45,13 +45,8 @@ export class AuthController {
   }
 
   @Post('login')
-  @UseGuards(TurnstileGuard)
+  @UseGuards(TurnstileGuard, UserThrottlerGuard)
   @HttpCode(HttpStatus.OK)
-  @Throttle({
-    short: { limit: 5, ttl: 1000 },
-    mediun: { limit: 5, ttl: 10000 },
-    long: { limit: 100, ttl: 60000 },
-  })
   async login(
     @Body()
     dto: LoginDto,
@@ -59,7 +54,11 @@ export class AuthController {
     @Res({ passthrough: true })
     response: Response,
   ) {
-    const result = await this.authService.login(dto, request.headers['user-agent'], request.ip);
+    const clientIp =
+      (request?.headers['cf-connecting-ip'] as string) ||
+      (request?.ips?.length ? request?.ips[0] : request?.ip);
+      
+    const result = await this.authService.login(dto, request.headers['user-agent'], clientIp);
 
     response.cookie(
       ACCESS_COOKIE,

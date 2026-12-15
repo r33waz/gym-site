@@ -50,4 +50,7 @@ export default () => ({
       process.env.CLOUDFARE_VERIFY_URL ||
       'https://challenges.cloudflare.com/turnstile/v0/siteverify',
   },
+  throttle: {
+    accountField: process.env.THROTTLE_ACCOUNT_FIELD || 'throttleAccountField',
+  },
 });
