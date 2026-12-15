@@ -1,6 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import helmet from 'helmet';
 
 import { configService } from './config/database/database.config';
 import { RequestLoggerMiddleware } from './middleware/logger/logger.middleware';
@@ -29,7 +30,7 @@ import { HealthController } from './module/common/health/health.controller';
           limit: 5,
         },
         {
-          name: 'mediun',
+          name: 'medium',
           ttl: 10000,
           limit: 5,
         },
@@ -58,7 +59,7 @@ import { HealthController } from './module/common/health/health.controller';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(RequestLoggerMiddleware).forRoutes({
+    consumer.apply(RequestLoggerMiddleware, helmet()).forRoutes({
       path: '*path',
       method: RequestMethod.ALL,
     });
