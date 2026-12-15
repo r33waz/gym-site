@@ -5,6 +5,7 @@ import Logo from "@/assets/Images/Gemini_Generated_Image_elp71melp71melp7.png";
 import LanguageTrans from "../common/LanguageTrans";
 import { useTranslation } from "react-i18next";
 import ThemeToggle from "../common/ThemeSwitcher";
+import { publicRoutesPath } from "@/routes/route.list";
 
 const DesktopHeader = () => {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ const DesktopHeader = () => {
         </Button>
 
         <Button
-          onClick={() => navigate("/register")}
+          onClick={() => navigate(publicRoutesPath.signup)}
           className={`
     gap-2 border-2 border-primary bg-primary text-primary-foreground font-medium
     hover:border-primary-hover hover:bg-primary-hover
