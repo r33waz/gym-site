@@ -12,7 +12,6 @@ import { UserModule } from './module/user/user.module';
 import { RedisModule } from './module/common/redis/redis.module';
 import configuration from './constant/configuration';
 import { HealthController } from './module/common/health/health.controller';
-import { RedisModule } from './mail/common/redis/redis.module';
 import { MailModule } from './module/common/mail/mail.module';
 
 @Module({
