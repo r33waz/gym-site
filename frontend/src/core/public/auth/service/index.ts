@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { LoginFormValues } from "../types";
+import type { LoginFormValues, RegisterPayload, RegisterValues } from "../types";
 import { apiRequest } from "@/service/api.request";
 import type {
   BackendResponse,
@@ -11,6 +11,11 @@ import { updateSystemSignal } from "@/utils/session";
 export const authApi = {
   login: {
     apiRouteName: "/auth/login",
+    actionName: "AUTH_LOGIN",
+    requestMethod: HTTP_METHOD.POST,
+  },
+  signup: {
+    apiRouteName: "/auth/signup",
     actionName: "AUTH_LOGIN",
     requestMethod: HTTP_METHOD.POST,
   },
@@ -73,6 +78,21 @@ export const useLogin = () => {
         updateSystemSignal(false);
         throw err;
       }
+    },
+  });
+};
+
+export const useSingup = () => {
+  return useMutation({
+    mutationKey: [authApi.signup.actionName],
+    mutationFn: (requestData: RegisterPayload) => {
+      return apiRequest<BackendResponse<SuccessResponse>>({
+        apiDetails: authApi.signup,
+        requestData: requestData,
+      });
+    },
+    meta: {
+      disableSuccessToast: false,
     },
   });
 };

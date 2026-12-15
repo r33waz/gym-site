@@ -1,89 +1,164 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-
-import LanguageTrans from "@/components/common/LanguageTrans";
-
 import { getTextByLanguage } from "@/i18n/i18n";
-
 import type { FieldConfig } from "@/components/form/types";
 import { DynamicForm } from "@/components/form/DynamicForm";
+import AuthShell from "../components/AuthShell";
+import type { RegisterValues } from "../types";
+import { registerSchema } from "../schema";
+import { useSingup } from "../service";
+import { publicRoutesPath } from "@/routes/route.list";
 
 const RegisterForm = () => {
+  const navigate = useNavigate();
+  const signInForm = useForm({
+    resolver: yupResolver(registerSchema),
+    defaultValues: {
+      email: "",
+      firstName: "",
+      middleName: "",
+      lastName: "",
+      phoneNumber: "",
+      password: "",
+      confirmPassword: "",
+    },
+  });
+
+  const signInFormConfig: FieldConfig<RegisterValues>[] = useMemo(
+    () => [
+      {
+        name: "firstName",
+        label: getTextByLanguage("First name", "पहिलो नाम"),
+        type: "text",
+        placeholder: getTextByLanguage("Sita", "सीता"),
+        required: true,
+        colSpan: 2,
+      },
+      {
+        name: "lastName",
+        label: getTextByLanguage("Last name", "थर"),
+        type: "text",
+        placeholder: getTextByLanguage("Sharma", "शर्मा"),
+        required: true,
+        colSpan: 2,
+      },
+      {
+        name: "email",
+        label: getTextByLanguage("Email address", "इमेल ठेगाना"),
+        type: "text",
+        placeholder: "you@example.com",
+        required: true,
+        colSpan: 4,
+      },
+      {
+        name: "phoneNumber",
+        label: getTextByLanguage("Mobile number", "मोबाइल नम्बर"),
+        type: "text",
+        placeholder: "98XXXXXXXX",
+        colSpan: 4,
+      },
+      {
+        name: "password",
+        label: getTextByLanguage("Password", "पासवर्ड"),
+        type: "password",
+        placeholder: getTextByLanguage(
+          "At least 8 characters",
+          "कम्तीमा ८ वर्ण",
+        ),
+        required: true,
+        colSpan: 4,
+      },
+      {
+        name: "confirmPassword",
+        colSpan: 4,
+        label: getTextByLanguage("Confirm password", "पासवर्ड पुष्टि"),
+        type: "password",
+        placeholder: getTextByLanguage(
+          "Re-enter your password",
+          "पासवर्ड फेरि लेख्नुहोस्",
+        ),
+        required: true,
+      },
+    ],
+    [],
+  );
+
+  const { mutate: signUp ,isPending } = useSingup();
+  const handleRegister = async (values: RegisterValues) => {
+    const { confirmPassword, ...payload } = values;
+    await signUp(payload, {
+      onSuccess() {
+        navigate(publicRoutesPath.login);
+      },
+    });
+  };
+
   return (
-    <div className="fixed inset-0 z-50 grid lg:grid-cols-2 bg-background overflow-y-auto">
-      <div className="hidden lg:flex bg-background dark:bg-card border-r border-border p-10 flex-col justify-center">
-        <h1 className="text-4xl font-bold text-foreground">
-          {getTextByLanguage("Welcome 💪", "स्वागत छ 💪")}
-        </h1>
+    <AuthShell
+      heading={getTextByLanguage(
+        "Set up your gym in minutes",
+        "केही मिनेटमै आफ्नो जिम सेटअप गर्नुहोस्",
+      )}
+      description={getTextByLanguage(
+        "Members, attendance and payments in one place, so you spend less time on paperwork and more time on the floor.",
+        "सदस्य, उपस्थिति र भुक्तानी एकै ठाउँमा, ताकि कागजी काममा कम र जिममा बढी समय दिन सक्नुहोस्।",
+      )}
+      title={getTextByLanguage(
+        "Create your account",
+        "आफ्नो खाता सिर्जना गर्नुहोस्",
+      )}
+      subtitle={getTextByLanguage(
+        "It takes less than a minute. No card required.",
+        "एक मिनेटभन्दा कम लाग्छ। कार्ड आवश्यक छैन।",
+      )}
+      footer={
+        <>
+          {getTextByLanguage("Already have an account?", "पहिले नै खाता छ?")}{" "}
+          <Link
+            to="/login"
+            className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            {getTextByLanguage("Log in", "लगइन गर्नुहोस्")}
+          </Link>
+        </>
+      }
+    >
+      <DynamicForm
+        config={signInFormConfig}
+        form={signInForm}
+        onSubmit={handleRegister}
+        submitButtonText={getTextByLanguage(
+          "Create account",
+          "खाता सिर्जना गर्नुहोस्",
+        )}
+        loading={isPending}
+        btnclass="w-full"
+        columns={4}
+      />
 
-        <p className="mt-4 text-muted-foreground max-w-md">
-          {getTextByLanguage(
-            "Track your workouts, manage memberships, and stay consistent.",
-            "आफ्नो अभ्यास ट्र्याक गर्नुहोस्, सदस्यता व्यवस्थापन गर्नुहोस्, र निरन्तर रहनुहोस्।",
-          )}
-        </p>
-
-        <div className="mt-10 space-y-3 text-sm text-muted-foreground">
-          <p>
-            ✔{" "}
-            {getTextByLanguage(
-              "Manage Members",
-              "सदस्यहरू व्यवस्थापन गर्नुहोस्",
-            )}
-          </p>
-
-          <p>
-            ✔{" "}
-            {getTextByLanguage(
-              "Track Attendance",
-              "उपस्थिति ट्र्याक गर्नुहोस्",
-            )}
-          </p>
-
-          <p>
-            ✔{" "}
-            {getTextByLanguage("Monitor Payments", "भुक्तानी अनुगमन गर्नुहोस्")}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-16 overflow-y-auto">
-        <div className="w-full max-w-md mx-auto">
-          <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-semibold text-foreground">
-              {getTextByLanguage(
-                "Create your account",
-                "आफ्नो खाता सिर्जना गर्नुहोस्",
-              )}
-            </h2>
-
-            <LanguageTrans />
-          </div>
-
-          <p className="text-sm text-muted-foreground mt-2 mb-6">
-            {getTextByLanguage(
-              "Enter your details to sign up",
-              "साइन अप गर्न आफ्नो विवरणहरू प्रविष्ट गर्नुहोस्",
-            )}
-          </p>
-
-          <div className="w-full">
-          </div>
-
-          <div className="flex justify-end text-sm mt-4">
-            <Link to="/login" className="text-primary hover:underline">
-              {getTextByLanguage(
-                "Already have an account? Log in",
-                "पहिले नै खाता छ? लगइन गर्नुहोस्",
-              )}
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+      <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
+        {getTextByLanguage(
+          "By creating an account you agree to our",
+          "खाता सिर्जना गरेर तपाईं हाम्रो",
+        )}{" "}
+        <Link
+          to="/terms"
+          className="underline underline-offset-4 hover:text-foreground"
+        >
+          {getTextByLanguage("Terms of Service", "सेवाका सर्तहरू")}
+        </Link>{" "}
+        {getTextByLanguage("and", "र")}{" "}
+        <Link
+          to="/privacy"
+          className="underline underline-offset-4 hover:text-foreground"
+        >
+          {getTextByLanguage("Privacy Policy", "गोपनीयता नीति")}
+        </Link>
+        {getTextByLanguage(".", " मा सहमत हुनुहुन्छ।")}
+      </p>
+    </AuthShell>
   );
 };
 
