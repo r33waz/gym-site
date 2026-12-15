@@ -12,6 +12,7 @@ import type { FieldConfig } from "@/components/form/types";
 import { DynamicForm } from "@/components/form/DynamicForm";
 import { useTranslation } from "react-i18next";
 import { useLogin } from "../service";
+import toast from "react-hot-toast";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -217,14 +218,7 @@ const Login = () => {
                 </p>
               )}
 
-              {/* {errorMessage && (
-                <p
-                  className="mt-4 text-sm p-2 rounded text-red-600 bg-red-50 dark:bg-red-950/20 border border-red-200/40"
-                  role="alert"
-                >
-                  {errorMessage}
-                </p>
-              )} */}
+              {errorMessage && toast.error(errorMessage)}
             </div>
 
             <div className="mt-5 flex justify-end">
