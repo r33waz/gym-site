@@ -191,7 +191,7 @@ const Login = () => {
                     onError={() => {
                       setTurnstileToken(null);
                       setIsVerifyingCaptcha(false); // Enable so they can try re-submitting to show error
-                      setErrorMessage(
+                      toast.error(
                         getTextByLanguage(
                           "Security check could not load. Please refresh and try again.",
                           "सुरक्षा जाँच लोड हुन सकेन। कृपया रिफ्रेस गरेर पुनः प्रयास गर्नुहोस्।",
@@ -217,10 +217,7 @@ const Login = () => {
                   )}
                 </p>
               )}
-
-              {errorMessage && toast.error(errorMessage)}
             </div>
-
             <div className="mt-5 flex justify-end">
               <Link
                 to="/"
