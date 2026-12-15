@@ -31,6 +31,9 @@ export class AuthService {
     @InjectRepository(Auth)
     private readonly authRepository: Repository<Auth>,
 
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+
     // injecting the refresh token repo as dependency
     @InjectRepository(RefreshToken)
     private readonly refreshTokenRepository: Repository<RefreshToken>,
@@ -112,10 +115,18 @@ export class AuthService {
   // creating user
   async createAccount(createAuthDto: CreateAuthtDto) {
     const email = createAuthDto.email.trim().toLowerCase();
+    const phoneNumber = createAuthDto.phoneNumber;
     const existingEmail = await this.authRepository.findOne({ where: { email } });
 
     if (existingEmail) {
       throw new ConflictException('Email already exists');
+    }
+    
+    if (phoneNumber) {
+      const existingNumber = await this.userRepository.findOne({ where: { phoneNumber } });
+      if (existingNumber) {
+        throw new ConflictException('Mobile number already exists');
+      }
     }
 
     const hashedPassword = await generatePassword(createAuthDto?.password);

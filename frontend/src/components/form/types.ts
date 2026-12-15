@@ -23,6 +23,7 @@ export interface FieldConfig<T extends FieldValues = FieldValues> {
   label: string;
   type: FieldType;
   placeholder?: string;
+  required?: boolean;
   options?: FieldOption[];
   colSpan?: 1 | 2 | 3 | 4 | 5 | 6;
   disable?: boolean;

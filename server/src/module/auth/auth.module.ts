@@ -11,7 +11,7 @@ import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { StringValue } from 'ms';
 import { JwtStrategy } from './strategies/jwt.strategy';
-import { TurnstileGuard } from '../../common/guard/turnstileGuard.guard';
+import { TurnstileGuard } from '../../shared/guard/turnstileGuard.guard';
 
 @Module({
   imports: [
