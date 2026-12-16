@@ -85,7 +85,7 @@ const RegisterForm = () => {
     [],
   );
 
-  const { mutate: signUp ,isPending } = useSingup();
+  const { mutate: signUp, isPending } = useSingup();
   const handleRegister = async (values: RegisterValues) => {
     const { confirmPassword, ...payload } = values;
     await signUp(payload, {

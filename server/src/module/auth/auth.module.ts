@@ -12,6 +12,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { StringValue } from 'ms';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { TurnstileGuard } from '../../shared/guard/turnstileGuard.guard';
+import { MailService } from '../common/mail/mail.service';
 
 @Module({
   imports: [
@@ -42,6 +43,6 @@ import { TurnstileGuard } from '../../shared/guard/turnstileGuard.guard';
   ],
 
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, TurnstileGuard],
+  providers: [AuthService, MailService, JwtStrategy, TurnstileGuard],
 })
 export class AuthModule {}

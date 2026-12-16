@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   InternalServerErrorException,
@@ -19,6 +20,9 @@ import { LoginHistory } from './entities/login-history.entity';
 import { createHash, randomBytes } from 'crypto';
 import { StringValue } from 'ms';
 import { SwaggerAuth } from '../../shared/decorators/swagger.auth.decorator';
+import { MailService } from '../common/mail/mail.service';
+import { tokenGenerationUtils } from '../../utils/token.generation.utils';
+import { parseExpiryDuration } from '../../utils/duration.util';
 
 @Injectable()
 export class AuthService {
@@ -26,6 +30,8 @@ export class AuthService {
     private readonly dataSource: DataSource,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+
+    private readonly mailService: MailService,
 
     //  injecting the respos as the dependency
     @InjectRepository(Auth)
@@ -117,11 +123,16 @@ export class AuthService {
     const email = createAuthDto.email.trim().toLowerCase();
     const phoneNumber = createAuthDto.phoneNumber;
     const existingEmail = await this.authRepository.findOne({ where: { email } });
+    const { rawToken, hashedToken } = tokenGenerationUtils();
+    const verificationExpiry = parseExpiryDuration(
+      this.configService.get('mail.mailVerificationExpiresIn'),
+      '24h',
+    );
 
     if (existingEmail) {
       throw new ConflictException('Email already exists');
     }
-    
+
     if (phoneNumber) {
       const existingNumber = await this.userRepository.findOne({ where: { phoneNumber } });
       if (existingNumber) {
@@ -149,16 +160,26 @@ export class AuthService {
           user: savedUser,
           email: createAuthDto.email.trim().toLowerCase(),
           passwordHash: hashedPassword,
-          status: AuthStatus.ACTIVE,
+          emailVerificationExpiresAt: verificationExpiry.expiresAt,
+          emailVerificationTokenHash: hashedToken,
+          status: AuthStatus.PENDING_VERIFICATION,
         });
+        console.log('🚀 ~ AuthService ~ createAccount ~ auth:', auth);
 
         await authRepo.save(auth);
+
+        this.mailService.sendWelcomeMail(
+          auth.email,
+          `${user.firstName} ${user.lastName}`,
+          rawToken,
+        );
 
         return {
           message: 'Account created successfully',
         };
       });
     } catch (error: any) {
+      console.log('🚀 ~ AuthService ~ createAccount ~ error:', error);
       if (error.code === '23505') {
         throw new ConflictException('Email or Username already exists');
       }
@@ -261,9 +282,71 @@ export class AuthService {
         revokedAt: new Date(),
       },
     );
+  }
 
-    return {
-      message: 'Logout successful',
-    };
+  async verifyEmail(token: string) {
+    if (!token) {
+      throw new BadRequestException('Invalid verification token');
+    }
+
+    const hashedToken = tokenGenerationUtils(token);
+    const auth = await this.authRepository
+      .createQueryBuilder('auth')
+      .addSelect(['auth.emailVerificationTokenHash', 'auth.emailVerificationExpiresAt'])
+      .where('auth.emailVerificationTokenHash = :hashedToken', { hashedToken })
+      .getOne();
+
+    if (!auth || !auth.emailVerificationTokenHash) {
+      throw new BadRequestException('Invalid verification token');
+    }
+
+    if (
+      !auth.emailVerificationExpiresAt ||
+      auth.emailVerificationExpiresAt.getTime() <= Date.now()
+    ) {
+      await this.authRepository.update(auth.id, {
+        emailVerificationExpiresAt: null,
+        emailVerificationTokenHash: null,
+      });
+      throw new BadRequestException('Verification token has expired');
+    }
+
+    await this.authRepository.update(auth.id, {
+      emailVerificationExpiresAt: null,
+      emailVerificationTokenHash: null,
+      isEmailVerified: true,
+      status: AuthStatus.ACTIVE,
+    });
+  }
+
+  async resendVerification(email: string) {
+    const auth = await this.authRepository.findOne({
+      where: { email: email.trim().toLowerCase() },
+      relations: { user: true },
+    });
+
+    if (!auth) {
+      throw new BadRequestException('Account not found');
+    }
+
+    if (auth.isEmailVerified || auth.status !== AuthStatus.PENDING_VERIFICATION) {
+      throw new BadRequestException('Email already verifyed');
+    }
+    const { rawToken, hashedToken } = tokenGenerationUtils();
+    const verificationExpiry = parseExpiryDuration(
+      this.configService.get('mail.mailVerificationExpiresIn'),
+      '24h',
+    );
+
+    await this.authRepository.update(auth.id, {
+      emailVerificationTokenHash: hashedToken,
+      emailVerificationExpiresAt: verificationExpiry.expiresAt,
+    });
+
+    this.mailService.sendWelcomeMail(
+      auth?.email,
+      `${auth?.user?.firstName} ${auth?.user?.lastName}`,
+      rawToken,
+    );
   }
 }

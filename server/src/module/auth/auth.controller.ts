@@ -27,6 +27,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guard/jwt-auth.guard';
 import { TurnstileGuard } from '../../shared/guard/turnstileGuard.guard';
 import { UserThrottlerGuard } from '../../shared/guard/throttleGuratd.guard';
+import { ResendVerificationDto, VerifyEmailDto } from './dto/auth.dto';
 
 @ApiTags('Auths-apis')
 @Controller('auth')
@@ -45,7 +46,7 @@ export class AuthController {
   }
 
   @Post('login')
-  @UseGuards(TurnstileGuard, UserThrottlerGuard)
+  @UseGuards(UserThrottlerGuard)
   @HttpCode(HttpStatus.OK)
   async login(
     @Body()
@@ -57,7 +58,7 @@ export class AuthController {
     const clientIp =
       (request?.headers['cf-connecting-ip'] as string) ||
       (request?.ips?.length ? request?.ips[0] : request?.ip);
-      
+
     const result = await this.authService.login(dto, request.headers['user-agent'], clientIp);
 
     response.cookie(
@@ -118,6 +119,23 @@ export class AuthController {
 
     return {
       message: 'Logout successful',
+    };
+  }
+
+  @Post('/verify-email')
+  @HttpCode(HttpStatus.OK)
+  async verifyEmail(@Body() dto: VerifyEmailDto) {
+    await this.authService.verifyEmail(dto?.token);
+    return { message: 'Email verification sucessfull' };
+  }
+
+  @Post('resend-verification')
+  @UseGuards(UserThrottlerGuard)
+  @HttpCode(HttpStatus.OK)
+  async resendVerification(@Body() dto: ResendVerificationDto) {
+    await this.authService.resendVerification(dto.email);
+    return {
+      message: 'If the account is pending verification, a verification email has been sent.',
     };
   }
 }
