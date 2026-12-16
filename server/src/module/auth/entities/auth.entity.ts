@@ -27,6 +27,12 @@ export class Auth extends BaseEntity {
   })
   status: AuthStatus;
 
+  @Column({ type: 'varchar', length: 64, nullable: true, select: false })
+  emailVerificationTokenHash: string | null;
+
+  @Column({ type: 'timestamptz', nullable: true, select: false })
+  emailVerificationExpiresAt: Date | null;
+
   @Column({ type: 'boolean', default: false })
   isEmailVerified: boolean;
 
@@ -35,6 +41,12 @@ export class Auth extends BaseEntity {
 
   @Column({ type: 'timestamptz', nullable: true })
   lastLoginAt: Date | null;
+
+  @Column({ type: 'varchar', length: 64, nullable: true, select: false })
+  passwordChangeTokenHash: string | null;
+
+  @Column({ type: 'timestamptz', nullable: true, select: false })
+  passwordChangeExpiresAt: Date | null;
 
   @Column({ type: 'timestamptz', nullable: true })
   passwordChangedAt: Date | null;

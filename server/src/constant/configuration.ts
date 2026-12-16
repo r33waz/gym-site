@@ -53,4 +53,14 @@ export default () => ({
   throttle: {
     accountField: process.env.THROTTLE_ACCOUNT_FIELD || 'throttleAccountField',
   },
+  mail: {
+    smtpHost: process.env.SMTP_HOST || 'smtp.ethereal.email',
+    smtpPort: parseInt(process.env.SMTP_PORT || '587', 10),
+    smtpSecure: process.env.SMTP_SECURE === 'true',
+    smtpUser: process.env.SMTP_USER || '',
+    smtpPass: process.env.SMTP_PASS || '',
+    mailFrom: process.env.MAIL_FROM || 'FitNexus <noreply@fitnexus.riwazthapa.com.np>',
+    mailVerificationExpiresIn: process.env.MAIL_VERIFICATION_EXPIRES_IN || '24h',
+    passwordResetExpiresIn: process.env.PASSWORD_RESET_EXPIRES_IN || '1h',
+  },
 });
