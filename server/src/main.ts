@@ -10,7 +10,9 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ACCESS_COOKIE } from './module/auth/utils/auth-cookie.config';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+   const app = await NestFactory.create(AppModule, {
+     logger: isProd ? ['error', 'warn'] : ['log', 'debug', 'error', 'verbose', 'warn'],
+   });
 
   const configService = app.get(ConfigService);
 
