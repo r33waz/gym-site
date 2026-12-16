@@ -317,6 +317,7 @@ export class AuthService {
       isEmailVerified: true,
       status: AuthStatus.ACTIVE,
     });
+    
   }
 
   async resendVerification(email: string) {

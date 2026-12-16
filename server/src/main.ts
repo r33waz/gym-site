@@ -10,9 +10,10 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ACCESS_COOKIE } from './module/auth/utils/auth-cookie.config';
 
 async function bootstrap() {
-   const app = await NestFactory.create(AppModule, {
-     logger: isProd ? ['error', 'warn'] : ['log', 'debug', 'error', 'verbose', 'warn'],
-   });
+  const isProd = process.env.NODE_ENV === 'production';
+  const app = await NestFactory.create(AppModule, {
+    logger: isProd ? ['error', 'warn'] : ['log', 'debug', 'error', 'verbose', 'warn'],
+  });
 
   const configService = app.get(ConfigService);
 
@@ -35,43 +36,43 @@ async function bootstrap() {
   );
 
   // swagger configuration
- const swaggerConfig = new DocumentBuilder()
-   .setTitle('Gym-SaaS API')
-   .setDescription(
-     `
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Gym-SaaS API')
+    .setDescription(
+      `
     REST API documentation for the Gym Management SaaS platform.
 
     This API supports authentication, user management, gym management,
     memberships, attendance, bookings, billing, and other gym operations.
   `,
-   )
-   .setVersion('1.0.0')
+    )
+    .setVersion('1.0.0')
 
-   // API base URLs
-   .addServer('http://localhost:8000/', 'Development')
-   .addServer('https://gym-site-backend-koik.onrender.com/', 'Production')
+    // API base URLs
+    .addServer('http://localhost:8000/', 'Development')
+    .addServer('https://gym-site-backend-koik.onrender.com/', 'Production')
 
-   // HTTP-only cookie authentication
-   .addCookieAuth(
-     ACCESS_COOKIE,
-     {
-       type: 'apiKey',
-       in: 'cookie',
-       name: ACCESS_COOKIE,
-       description: 'JWT access token stored in an HTTP-only cookie',
-     },
-     ACCESS_COOKIE,
-   )
-   .build();
+    // HTTP-only cookie authentication
+    .addCookieAuth(
+      ACCESS_COOKIE,
+      {
+        type: 'apiKey',
+        in: 'cookie',
+        name: ACCESS_COOKIE,
+        description: 'JWT access token stored in an HTTP-only cookie',
+      },
+      ACCESS_COOKIE,
+    )
+    .build();
 
- const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
 
- SwaggerModule.setup('api/docs', app, swaggerDocument, {
-   swaggerOptions: {
-     withCredentials: true,
-     persistAuthorization: true,
-   },
- });
+  SwaggerModule.setup('api/docs', app, swaggerDocument, {
+    swaggerOptions: {
+      withCredentials: true,
+      persistAuthorization: true,
+    },
+  });
 
   app.useGlobalFilters(new HttpExceptionFilter());
 
