@@ -5,6 +5,7 @@ import Logo from "@/assets/Images/Gemini_Generated_Image_elp71melp71melp7.png";
 import LanguageTrans from "../common/LanguageTrans";
 import { useTranslation } from "react-i18next";
 import ThemeToggle from "../common/ThemeSwitcher";
+import { privateRoutesPath, publicRoutesPath } from "@/routes/route.list";
 
 const DesktopHeader = () => {
   const { t } = useTranslation();
@@ -12,15 +13,14 @@ const DesktopHeader = () => {
 
   return (
     <div className="flex justify-between flex-wrap py-2">
-      <div>
-      </div>
+      <div></div>
       <div className="flex items-center gap-2">
-        <ThemeToggle/>
+        <ThemeToggle />
         <LanguageTrans />
 
         <Button
           variant="outline"
-          onClick={() => navigate("/login")}
+          onClick={() => navigate(publicRoutesPath.login)}
           className={`
             gap-2 border-2 border-primary/30 text-primary
             hover:border-primary hover:bg-primary/10 hover:text-primary
@@ -32,7 +32,7 @@ const DesktopHeader = () => {
         </Button>
 
         <Button
-          onClick={() => navigate("/register")}
+          onClick={() => navigate(publicRoutesPath.signup)}
           className={`
     gap-2 border-2 border-primary bg-primary text-primary-foreground font-medium
     hover:border-primary-hover hover:bg-primary-hover

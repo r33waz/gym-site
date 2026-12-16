@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   InternalServerErrorException,
@@ -123,10 +124,10 @@ export class AuthService {
     const phoneNumber = createAuthDto.phoneNumber;
     const existingEmail = await this.authRepository.findOne({ where: { email } });
     const { rawToken, hashedToken } = tokenGenerationUtils();
-   const verificationExpiry = parseExpiryDuration(
-     this.configService.get('mail.mailVerificationExpiresIn'),
-     '24h',
-   );
+    const verificationExpiry = parseExpiryDuration(
+      this.configService.get('mail.mailVerificationExpiresIn'),
+      '24h',
+    );
 
     if (existingEmail) {
       throw new ConflictException('Email already exists');
@@ -281,9 +282,71 @@ export class AuthService {
         revokedAt: new Date(),
       },
     );
+  }
 
-    return {
-      message: 'Logout successful',
-    };
+  async verifyEmail(token: string) {
+    if (!token) {
+      throw new BadRequestException('Invalid verification token');
+    }
+
+    const hashedToken = tokenGenerationUtils(token);
+    const auth = await this.authRepository
+      .createQueryBuilder('auth')
+      .addSelect(['auth.emailVerificationTokenHash', 'auth.emailVerificationExpiresAt'])
+      .where('auth.emailVerificationTokenHash = :hashedToken', { hashedToken })
+      .getOne();
+
+    if (!auth || !auth.emailVerificationTokenHash) {
+      throw new BadRequestException('Invalid verification token');
+    }
+
+    if (
+      !auth.emailVerificationExpiresAt ||
+      auth.emailVerificationExpiresAt.getTime() <= Date.now()
+    ) {
+      await this.authRepository.update(auth.id, {
+        emailVerificationExpiresAt: null,
+        emailVerificationTokenHash: null,
+      });
+      throw new BadRequestException('Verification token has expired');
+    }
+
+    await this.authRepository.update(auth.id, {
+      emailVerificationExpiresAt: null,
+      emailVerificationTokenHash: null,
+      isEmailVerified: true,
+      status: AuthStatus.ACTIVE,
+    });
+  }
+
+  async resendVerification(email: string) {
+    const auth = await this.authRepository.findOne({
+      where: { email: email.trim().toLowerCase() },
+      relations: { user: true },
+    });
+
+    if (!auth) {
+      throw new BadRequestException('Account not found');
+    }
+
+    if (auth.isEmailVerified || auth.status !== AuthStatus.PENDING_VERIFICATION) {
+      throw new BadRequestException('Email already verifyed');
+    }
+    const { rawToken, hashedToken } = tokenGenerationUtils();
+    const verificationExpiry = parseExpiryDuration(
+      this.configService.get('mail.mailVerificationExpiresIn'),
+      '24h',
+    );
+
+    await this.authRepository.update(auth.id, {
+      emailVerificationTokenHash: hashedToken,
+      emailVerificationExpiresAt: verificationExpiry.expiresAt,
+    });
+
+    this.mailService.sendWelcomeMail(
+      auth?.email,
+      `${auth?.user?.firstName} ${auth?.user?.lastName}`,
+      rawToken,
+    );
   }
 }

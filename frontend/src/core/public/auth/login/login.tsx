@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useLogin } from "../service";
 import toast from "react-hot-toast";
 import AuthShell from "../components/AuthShell";
+import { publicRoutesPath } from "@/routes/route.list";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -112,7 +113,7 @@ const Login = () => {
             "जिम म्यानेजरमा नयाँ हुनुहुन्छ?",
           )}{" "}
           <Link
-            to="/register"
+            to={publicRoutesPath.signup}
             className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             {getTextByLanguage("Create an account", "खाता सिर्जना गर्नुहोस्")}

@@ -1,5 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { LoginFormValues, RegisterPayload, RegisterValues } from "../types";
+import type {
+  LoginFormValues,
+  RegisterPayload,
+  RegisterValues,
+} from "../types";
 import { apiRequest } from "@/service/api.request";
 import type {
   BackendResponse,
@@ -28,6 +32,19 @@ export const authApi = {
     apiRouteName: "/auth/logout",
     actionName: "AUTH_LOGOUT",
     requestMethod: HTTP_METHOD.POST,
+  },
+  verifyEmail: {
+    apiRouteName: "/auth/verify-email",
+    actionName: "AUTH_VERIFY_EMMAIL",
+    requestMethod: HTTP_METHOD.POST,
+  },
+  resendVerification: {
+    apiRouteName: "/auth/resend-verification",
+    actionName: "AUTH_RESEND_VERIFICATION",
+    requestMethod: HTTP_METHOD.POST,
+    meta: {
+      disableSuccessToast: true,
+    },
   },
 };
 
@@ -89,6 +106,9 @@ export const useSingup = () => {
       return apiRequest<BackendResponse<SuccessResponse>>({
         apiDetails: authApi.signup,
         requestData: requestData,
+        extraConfig: {
+          skipAuthRefresh: true,
+        },
       });
     },
     meta: {
@@ -129,5 +149,38 @@ export const useGetMe = ({ enabled }: { enabled?: boolean }) => {
     gcTime: 0,
     // Data fetched at login counts as fresh, so the hook doesn't refetch on mount
     staleTime: 30_000,
+  });
+};
+
+export const useVerifyEmail = () => {
+  return useMutation({
+    mutationKey: [authApi.verifyEmail.actionName],
+    throwOnError: false,
+    mutationFn: (token: string) => {
+      return apiRequest<BackendResponse<SuccessResponse>>({
+        apiDetails: authApi.verifyEmail,
+        requestData: { token },
+        extraConfig: {
+          skipAuthRefresh: true,
+        },
+      });
+    },
+    meta: {
+      disableSuccessToast: false,
+    },
+  });
+};
+
+export const useResendVerification = () => {
+  return useMutation({
+    mutationKey: [authApi.resendVerification.actionName],
+    mutationFn: (payload: { email: string }) =>
+      apiRequest<BackendResponse<SuccessResponse>>({
+        apiDetails: authApi.resendVerification,
+        requestData: payload,
+        extraConfig: {
+          skipAuthRefresh: true,
+        },
+      }),
   });
 };

@@ -33,7 +33,7 @@ export const welcomeTemplate = (name: string, verifyUrl: string) =>
     <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: ${THEME.mutedForeground};">
       We're excited to have you on board. Click the button below to verify your email address and activate your account:
     </p>
-    <a href="${verifyUrl}" style="display: inline-block; background-color: ${THEME.brandPrimary}; color: #ffffff; font-weight: 600; font-size: 14px; padding: 12px 22px; text-decoration: none; border-radius: 8px;">
+    <a href="${verifyUrl}"  style="display: inline-block; background-color: ${THEME.brandPrimary}; color: #ffffff; font-weight: 600; font-size: 14px; padding: 12px 22px; text-decoration: none; border-radius: 8px;">
       Verify Email
     </a>
   `);

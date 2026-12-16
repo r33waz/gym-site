@@ -13,7 +13,7 @@ export class MailService {
     this.transporter = nodemailer.createTransport({
       host: this.config.get<string>('mail.smtpHost'),
       port: Number(this.config.get<number>('mail.smtpPort')),
-      secure: this.config.get<boolean>('mail.smtpSecure'),
+      secure: this.config.get<boolean>('mail.smtpSecure') ,
       auth: {
         user: this.config.get<string>('mail.smtpUser'),
         pass: this.config.get<string>('mail.smtpPass'),
