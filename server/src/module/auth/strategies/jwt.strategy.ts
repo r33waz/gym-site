@@ -39,9 +39,9 @@ export class JwtStrategy extends PassportStrategy(Strategy,"jwt") {
       },
     });
 
-    if (!auth || auth.status !== AuthStatus.ACTIVE) {
-      throw new UnauthorizedException('Invalid or inactive account');
-    }
+    // if (!auth || auth.status !== AuthStatus.ACTIVE) {
+    //   throw new UnauthorizedException('Invalid or inactive account');
+    // }
 
     return {
       id: auth.user.id,
