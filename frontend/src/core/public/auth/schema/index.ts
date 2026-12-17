@@ -19,7 +19,7 @@ export const registerSchema = yup.object({
   phoneNumber: yup
     .string()
     .nullable()
-    .optional()
+    .notRequired()
     .matches(/^9\d{9}$/, "auth:form.validPhone"),
   password: yup
     .string()

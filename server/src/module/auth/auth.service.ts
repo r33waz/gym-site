@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { CreateAuthtDto } from './dto/create-auth.dto';
@@ -30,6 +31,7 @@ export class AuthService {
     private readonly dataSource: DataSource,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly logger: Logger,
 
     private readonly mailService: MailService,
 
@@ -142,8 +144,10 @@ export class AuthService {
 
     const hashedPassword = await generatePassword(createAuthDto?.password);
 
+    let result: { email: string; name: string };
+
     try {
-      return await this.dataSource.transaction(async (manager) => {
+      result = await this.dataSource.transaction(async (manager) => {
         const userRepo = manager.getRepository(User);
         const authRepo = manager.getRepository(Auth);
 
@@ -168,15 +172,7 @@ export class AuthService {
 
         await authRepo.save(auth);
 
-        await this.mailService.sendWelcomeMail(
-          auth.email,
-          `${user.firstName} ${user.lastName}`,
-          rawToken,
-        );
-
-        return {
-          message: 'Account created successfully',
-        };
+        return { email: auth.email, name: `${user.firstName} ${user.lastName}` };
       });
     } catch (error: any) {
       console.log('🚀 ~ AuthService ~ createAccount ~ error:', error);
@@ -186,6 +182,15 @@ export class AuthService {
 
       throw new InternalServerErrorException('Failed to create account. Changes rolled back.');
     }
+
+    // runs only after the transaction has committed
+    this.mailService
+      .sendWelcomeMail(result.email, result.name, rawToken)
+      .catch((e) => this.logger.error(`Welcome mail failed: ${e.message}`));
+
+    return {
+      message: 'Account created successfully',
+    };
   }
 
   // this is private as to record the user login histoy
@@ -317,7 +322,6 @@ export class AuthService {
       isEmailVerified: true,
       status: AuthStatus.ACTIVE,
     });
-    
   }
 
   async resendVerification(email: string) {

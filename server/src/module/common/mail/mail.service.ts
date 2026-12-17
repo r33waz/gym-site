@@ -42,22 +42,32 @@ export class MailService {
     to: string;
     subject: string;
     html: string;
-  }): Promise<void> {
-    const mailForm = this.config.get<string>('mail.mailFrom');
+  }) {
+    const from = this.config.getOrThrow<string>('mail.mailFrom');
 
-    const response = await this.mailjet.post('send', { version: 'v3.1' }).request({
-      Messages: [
-        {
-          From: {
-            Email: mailForm,
-            Name: 'Fitnexus',
+    try {
+      const response = await this.mailjet.post('send', { version: 'v3.1' }).request({
+        Messages: [
+          {
+            From: { Email: from, Name: 'Fitnexus' },
+            To: [{ Email: to }],
+            Subject: subject,
+            HTMLPart: html,
           },
-          To: [{ Email: to }],
-          Subject: subject,
-          HTMLPart: html,
-        },
-      ],
-    });
-    this.logger.debug(`Mailjet response: ${JSON.stringify(response.body)}`);
+        ],
+      });
+
+      const result = response.body as any;
+      const msg = result?.Messages?.[0];
+      if (msg?.Status !== 'success') {
+        throw new Error(`Mailjet rejected message: ${JSON.stringify(msg?.Errors ?? result)}`);
+      }
+      this.logger.log(`Mailjet accepted mail to ${to}`);
+    } catch (error: any) {
+      this.logger.error(
+        `Mailjet failed: ${error?.statusCode ?? ''} ${JSON.stringify(error?.response?.data ?? error?.message)}`,
+      );
+      throw error;
+    }
   }
 }
