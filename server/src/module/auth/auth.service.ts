@@ -169,14 +169,12 @@ export class AuthService {
           emailVerificationTokenHash: hashedToken,
           status: AuthStatus.PENDING_VERIFICATION,
         });
-        console.log('🚀 ~ AuthService ~ createAccount ~ auth:', auth);
 
         await authRepo.save(auth);
 
         return { email: auth.email, name: `${user.firstName} ${user.lastName}` };
       });
     } catch (error: any) {
-      console.log('🚀 ~ AuthService ~ createAccount ~ error:', error);
       if (error.code === '23505') {
         throw new ConflictException('Email or Username already exists');
       }
