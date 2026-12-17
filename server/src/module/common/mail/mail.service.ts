@@ -1,24 +1,37 @@
-import { Global, Injectable, Logger } from '@nestjs/common';
+import { Global, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import { forgotPasswordTemplate, welcomeTemplate } from '../../../common/mail/mail.templates';
 
 @Global()
 @Injectable()
-export class MailService {
+export class MailService implements OnModuleInit {
   private readonly logger = new Logger(MailService.name);
   private readonly transporter: nodemailer.Transporter;
 
   constructor(private readonly config: ConfigService) {
+    const port = Number(this.config.get('mail.smtpPort'));
+    const secureRaw = this.config.get('mail.smtpSecure');
+    const secure = secureRaw === true || secureRaw === 'true';
+
     this.transporter = nodemailer.createTransport({
       host: this.config.get<string>('mail.smtpHost'),
-      port: Number(this.config.get<number>('mail.smtpPort')),
-      secure: this.config.get<boolean>('mail.smtpSecure') ,
+      port,
+      secure,
       auth: {
         user: this.config.get<string>('mail.smtpUser'),
         pass: this.config.get<string>('mail.smtpPass'),
       },
     });
+  }
+
+  async onModuleInit(): Promise<void> {
+    try {
+      await this.transporter.verify();
+      this.logger.log('SMTP transporter connected and verified');
+    } catch (error) {
+      this.logger.error('SMTP connection verification failed', error);
+    }
   }
 
   async sendWelcomeMail(to: string, name: string, token: string): Promise<void> {
