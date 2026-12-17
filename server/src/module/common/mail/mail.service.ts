@@ -2,36 +2,20 @@ import { Global, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import { forgotPasswordTemplate, welcomeTemplate } from '../../../common/mail/mail.templates';
+import Mailjet, { Message } from 'node-mailjet';
 
 @Global()
 @Injectable()
-export class MailService implements OnModuleInit {
+export class MailService {
   private readonly logger = new Logger(MailService.name);
-  private readonly transporter: nodemailer.Transporter;
+  private readonly mailjet: Mailjet;
+  // private readonly transporter: nodemailer.Transporter;
 
   constructor(private readonly config: ConfigService) {
-    const port = Number(this.config.get('mail.smtpPort'));
-    const secureRaw = this.config.get('mail.smtpSecure');
-    const secure = secureRaw === true || secureRaw === 'true';
-
-    this.transporter = nodemailer.createTransport({
-      host: this.config.get<string>('mail.smtpHost'),
-      port,
-      secure,
-      auth: {
-        user: this.config.get<string>('mail.smtpUser'),
-        pass: this.config.get<string>('mail.smtpPass'),
-      },
+    this.mailjet = new Mailjet({
+      apiKey: this.config.getOrThrow<string>('mail.mailJetKey'),
+      apiSecret: this.config.getOrThrow<string>('mail.mailJetSecretKey'),
     });
-  }
-
-  async onModuleInit(): Promise<void> {
-    try {
-      await this.transporter.verify();
-      this.logger.log('SMTP transporter connected and verified');
-    } catch (error) {
-      this.logger.error('SMTP connection verification failed', error);
-    }
   }
 
   async sendWelcomeMail(to: string, name: string, token: string): Promise<void> {
@@ -39,8 +23,7 @@ export class MailService implements OnModuleInit {
       const frontendUrl = this.config.get<string>('app.frontendUrl');
       const verifyUrl = `${frontendUrl}/verify-email?token=${token}`;
 
-      await this.transporter.sendMail({
-        from: this.config.get<string>('mail.mailFrom'),
+      await this.sendViamaijet({
         to,
         subject: 'Welcome to FitNexus! Please verify your email',
         html: welcomeTemplate(name, verifyUrl),
@@ -49,5 +32,32 @@ export class MailService implements OnModuleInit {
     } catch (error) {
       this.logger.error('Error sending welcome email', error);
     }
+  }
+
+  private async sendViamaijet({
+    to,
+    subject,
+    html,
+  }: {
+    to: string;
+    subject: string;
+    html: string;
+  }): Promise<void> {
+    const mailForm = this.config.get<string>('mail.mailFrom');
+
+    const response = await this.mailjet.post('send', { version: 'v3.1' }).request({
+      Messages: [
+        {
+          From: {
+            Email: mailForm,
+            Name: 'Fitnexus',
+          },
+          To: [{ Email: to }],
+          Subject: subject,
+          HTMLPart: html,
+        },
+      ],
+    });
+    this.logger.debug(`Mailjet response: ${JSON.stringify(response.body)}`);
   }
 }
