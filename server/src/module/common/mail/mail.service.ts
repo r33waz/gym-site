@@ -1,8 +1,8 @@
 import { Global, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import * as nodemailer from 'nodemailer';
+// import * as nodemailer from 'nodemailer';
 import { forgotPasswordTemplate, welcomeTemplate } from '../../../common/mail/mail.templates';
-import Mailjet, { Message } from 'node-mailjet';
+import Mailjet from 'node-mailjet';
 
 @Global()
 @Injectable()
