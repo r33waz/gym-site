@@ -168,7 +168,7 @@ export class AuthService {
 
         await authRepo.save(auth);
 
-        this.mailService.sendWelcomeMail(
+        await this.mailService.sendWelcomeMail(
           auth.email,
           `${user.firstName} ${user.lastName}`,
           rawToken,
