@@ -44,8 +44,8 @@ export class JwtStrategy extends PassportStrategy(Strategy,"jwt") {
     // }
 
     return {
-      id: auth.user.id,
-      authId: auth.id,
+      id: auth?.user?.id,
+      authId: auth?.id,
     };
   }
 }
