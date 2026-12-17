@@ -10,6 +10,7 @@ import {
 } from "../ui/dropdown-menu";
 import Logo from "@/assets/Images/Gemini_Generated_Image_elp71melp71melp7.png";
 import LanguageTrans from "../common/LanguageTrans";
+import { publicRoutesPath } from "@/routes/route.list";
 
 const MobileViewHeader = () => {
   const navigate = useNavigate();
@@ -38,7 +39,7 @@ const MobileViewHeader = () => {
             className="w-44 border-primary/20"
           >
             <DropdownMenuItem
-              onClick={() => navigate("/login")}
+              onClick={() => navigate(publicRoutesPath.login)}
               className="cursor-pointer gap-2 py-2.5"
             >
               <LogIn className="size-4 text-primary" />
@@ -48,7 +49,7 @@ const MobileViewHeader = () => {
             <DropdownMenuSeparator />
 
             <DropdownMenuItem
-              onClick={() => navigate("/register")}
+              onClick={() => navigate(publicRoutesPath.signup)}
               className={`
               cursor-pointer gap-2 py-2.5 font-medium
               bg-primary/15 text-primary

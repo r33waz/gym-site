@@ -5,7 +5,7 @@ import Logo from "@/assets/Images/Gemini_Generated_Image_elp71melp71melp7.png";
 import LanguageTrans from "../common/LanguageTrans";
 import { useTranslation } from "react-i18next";
 import ThemeToggle from "../common/ThemeSwitcher";
-import { privateRoutesPath, publicRoutesPath } from "@/routes/route.list";
+import {  publicRoutesPath } from "@/routes/route.list";
 
 const DesktopHeader = () => {
   const { t } = useTranslation();

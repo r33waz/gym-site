@@ -204,11 +204,11 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    // record inactive account login
-    if (auth.status !== AuthStatus.ACTIVE) {
-      await this.recordLogin(auth.id, false, ipAddress, userAgent, 'Account inactive');
-      throw new UnauthorizedException('Your account is not active');
-    }
+    // // record inactive account login
+    // if (auth.status !== AuthStatus.ACTIVE) {
+    //   await this.recordLogin(auth.id, false, ipAddress, userAgent, 'Account inactive');
+    //   throw new UnauthorizedException('Your account is not active');
+    // }
 
     // record the invalid password attemp
     const validPassword = await comparePassword(dto.password, auth.passwordHash);
@@ -317,6 +317,7 @@ export class AuthService {
       isEmailVerified: true,
       status: AuthStatus.ACTIVE,
     });
+    
   }
 
   async resendVerification(email: string) {
