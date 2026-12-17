@@ -10,24 +10,17 @@ export class MailService implements OnModuleInit {
   private readonly transporter: nodemailer.Transporter;
 
   constructor(private readonly config: ConfigService) {
-    const host = this.config.get<string>('mail.smtpHost')?.trim();
     const port = Number(this.config.get('mail.smtpPort'));
     const secureRaw = this.config.get('mail.smtpSecure');
     const secure = secureRaw === true || secureRaw === 'true';
-    const user = this.config.get<string>('mail.smtpUser')?.trim();
-    const pass = this.config.get<string>('mail.smtpPass')?.trim();
-
-    this.logger.log(
-      `SMTP Config -> host: ${host}, port: ${port}, user: ${user}, passLen: ${pass?.length ?? 0}`,
-    );
 
     this.transporter = nodemailer.createTransport({
-      host,
+      host: this.config.get<string>('mail.smtpHost'),
       port,
       secure,
       auth: {
-        user,
-        pass,
+        user: this.config.get<string>('mail.smtpUser'),
+        pass: this.config.get<string>('mail.smtpPass'),
       },
     });
   }
