@@ -27,11 +27,12 @@ import { parseExpiryDuration } from '../../utils/duration.util';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly dataSource: DataSource,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
-    private readonly logger: Logger,
 
     private readonly mailService: MailService,
 
