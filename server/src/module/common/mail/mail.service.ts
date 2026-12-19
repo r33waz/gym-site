@@ -1,21 +1,18 @@
-import { Global, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Global, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-// import * as nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 import { forgotPasswordTemplate, welcomeTemplate } from '../../../common/mail/mail.templates';
-import Mailjet from 'node-mailjet';
 
 @Global()
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
-  private readonly mailjet: Mailjet;
-  // private readonly transporter: nodemailer.Transporter;
+  private readonly resend: Resend;
 
   constructor(private readonly config: ConfigService) {
-    this.mailjet = new Mailjet({
-      apiKey: this.config.getOrThrow<string>('mail.mailJetKey'),
-      apiSecret: this.config.getOrThrow<string>('mail.mailJetSecretKey'),
-    });
+    this.resend = new Resend(
+      this.config.getOrThrow<string>('mail.resendApiKey'),
+    );
   }
 
   async sendWelcomeMail(to: string, name: string, token: string): Promise<void> {
@@ -23,7 +20,7 @@ export class MailService {
       const frontendUrl = this.config.get<string>('app.frontendUrl');
       const verifyUrl = `${frontendUrl}/verify-email?token=${token}`;
 
-      await this.sendViamaijet({
+      await this.sendViaResend({
         to,
         subject: 'Welcome to FitNexus! Please verify your email',
         html: welcomeTemplate(name, verifyUrl),
@@ -34,7 +31,7 @@ export class MailService {
     }
   }
 
-  private async sendViamaijet({
+  private async sendViaResend({
     to,
     subject,
     html,
@@ -42,32 +39,21 @@ export class MailService {
     to: string;
     subject: string;
     html: string;
-  }) {
+  }): Promise<void> {
     const from = this.config.getOrThrow<string>('mail.mailFrom');
 
-    try {
-      const response = await this.mailjet.post('send', { version: 'v3.1' }).request({
-        Messages: [
-          {
-            From: { Email: from, Name: 'Fitnexus' },
-            To: [{ Email: to }],
-            Subject: subject,
-            HTMLPart: html,
-          },
-        ],
-      });
+    const { data, error } = await this.resend.emails.send({
+      from: `FitNexus <${from}>`,
+      to: [to],
+      subject,
+      html,
+    });
 
-      const result = response.body as any;
-      const msg = result?.Messages?.[0];
-      if (msg?.Status !== 'success') {
-        throw new Error(`Mailjet rejected message: ${JSON.stringify(msg?.Errors ?? result)}`);
-      }
-      this.logger.log(`Mailjet accepted mail to ${to}`);
-    } catch (error: any) {
-      this.logger.error(
-        `Mailjet failed: ${error?.statusCode ?? ''} ${JSON.stringify(error?.response?.data ?? error?.message)}`,
-      );
-      throw error;
+    if (error) {
+      this.logger.error(`Resend failed for ${to}: ${error.name} - ${error.message}`);
+      throw new Error(error.message);
     }
+
+    this.logger.log(`Resend accepted mail to ${to} (ID: ${data?.id})`);
   }
 }

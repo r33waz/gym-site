@@ -54,8 +54,7 @@ export default () => ({
     accountField: process.env.THROTTLE_ACCOUNT_FIELD || 'throttleAccountField',
   },
   mail: {
-    mailJetKey: process.env.MAILJET_API_KEY,
-    mailJetSecretKey: process.env.MAILJET_SECRET_KEY,
+    resendApiKey: process.env.MAILJET_API_KEY,
     mailFrom: process.env.MAIL_FROM || 'noreply@fitnexus.riwazthapa.com.np',
     mailVerificationExpiresIn: process.env.MAIL_VERIFICATION_EXPIRES_IN || '24h',
     passwordResetExpiresIn: process.env.PASSWORD_RESET_EXPIRES_IN || '1h',
