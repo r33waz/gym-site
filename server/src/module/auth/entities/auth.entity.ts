@@ -51,6 +51,15 @@ export class Auth extends BaseEntity {
   @Column({ type: 'timestamptz', nullable: true })
   passwordChangedAt: Date | null;
 
+  @Column({ type: 'int', default: 0 })
+  loginfailedAttempts: number;
+
+  @Column({ type: 'int', default: 0 })
+  failedAttempts: number;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  lockedUntil: Date | null;
+
   @OneToOne(() => User, (user) => user.auth, {
     onDelete: 'CASCADE',
   })

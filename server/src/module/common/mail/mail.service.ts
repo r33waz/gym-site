@@ -10,9 +10,7 @@ export class MailService {
   private readonly resend: Resend;
 
   constructor(private readonly config: ConfigService) {
-    this.resend = new Resend(
-      this.config.getOrThrow<string>('mail.resendApiKey'),
-    );
+    this.resend = new Resend(this.config.getOrThrow<string>('mail.resendApiKey'));
   }
 
   async sendWelcomeMail(to: string, name: string, token: string): Promise<void> {
@@ -24,6 +22,22 @@ export class MailService {
         to,
         subject: 'Welcome to FitNexus! Please verify your email',
         html: welcomeTemplate(name, verifyUrl),
+      });
+      this.logger.log(`Welcome email sent to ${to}`);
+    } catch (error) {
+      this.logger.error('Error sending welcome email', error);
+    }
+  }
+
+  async sendForgetPasswordMail(to: string, name: string, token: string): Promise<void> {
+    try {
+      const frontendUrl = this.config.get<string>('app.frontendUrl');
+      const verifyUrl = `${frontendUrl}/reset-password?token=${token}`;
+
+      await this.sendViaResend({
+        to,
+        subject: 'Password reset request',
+        html: forgotPasswordTemplate(name, verifyUrl),
       });
       this.logger.log(`Welcome email sent to ${to}`);
     } catch (error) {

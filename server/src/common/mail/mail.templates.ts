@@ -45,7 +45,7 @@ export const forgotPasswordTemplate = (name: string, resetUrl: string) =>
       Reset Your Password
     </h2>
     <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: ${THEME.mutedForeground};">
-      Hi ${name}, click the button below to reset your password. This link expires in <strong>15 minutes</strong>:
+      Hi ${name}, click the button below to reset your password. This link expires in <strong>5 minutes</strong>:
     </p>
     <a href="${resetUrl}" style="display: inline-block; background-color: ${THEME.destructive}; color: #ffffff; font-weight: 600; font-size: 14px; padding: 12px 22px; text-decoration: none; border-radius: 8px;">
       Reset Password

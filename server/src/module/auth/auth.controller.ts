@@ -27,7 +27,12 @@ import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guard/jwt-auth.guard';
 import { TurnstileGuard } from '../../shared/guard/turnstileGuard.guard';
 import { UserThrottlerGuard } from '../../shared/guard/throttleGuratd.guard';
-import { ResendVerificationDto, VerifyEmailDto } from './dto/auth.dto';
+import {
+  ForgetPassword,
+  ResendVerificationDto,
+  ResetPassword,
+  VerifyEmailDto,
+} from './dto/auth.dto';
 
 @ApiTags('Auths-apis')
 @Controller('auth')
@@ -46,7 +51,7 @@ export class AuthController {
   }
 
   @Post('login')
-  @UseGuards(UserThrottlerGuard)
+  // @UseGuards(UserThrottlerGuard)
   @HttpCode(HttpStatus.OK)
   async login(
     @Body()
@@ -136,6 +141,23 @@ export class AuthController {
     await this.authService.resendVerification(dto.email);
     return {
       message: 'If the account is pending verification, a verification email has been sent.',
+    };
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  async forgotPassword(@Body() dto: ForgetPassword) {
+    await this.authService.forgotPassword(dto?.email);
+    return {
+      message: 'Password reset: a verification email has been sent.',
+    };
+  }
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  async resetPassword(@Body() dto: ResetPassword) {
+    await this.authService.resetPassword(dto?.token, dto?.password);
+    return {
+      message: 'Password updated sucessfully',
     };
   }
 }

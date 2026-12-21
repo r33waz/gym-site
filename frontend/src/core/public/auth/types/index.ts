@@ -14,3 +14,6 @@ export interface RegisterValues {
 }
 
 export type RegisterPayload = Omit<RegisterValues, "confirmPassword">;
+
+export type ForgotPasswordValues = { email: string };
+

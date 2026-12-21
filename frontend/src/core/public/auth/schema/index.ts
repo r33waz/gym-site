@@ -38,6 +38,34 @@ export const registerSchema = yup.object({
 
   confirmPassword: yup
     .string()
-    .nullable().notRequired()
+    .nullable()
+    .notRequired()
+    .oneOf([yup.ref("password")], "auth:form.matchPassword"),
+});
+
+export const forgetPasswordSchema = yup.object({
+  email: yup
+    .string()
+    .email("auth:form.validEmail")
+    .required("auth:form.emailrequired"),
+});
+
+export const resetPasswordSchema = yup.object({
+  password: yup
+    .string()
+    .required("auth:form.passwordRequired")
+    .min(8, "auth:form.passwordRequired")
+    .matches(/[a-z]/, "auth:form.passwordLowercase")
+    .matches(/[A-Z]/, "auth:form.passwordUppercase")
+    .matches(/\d/, "auth:form.passwordNumber")
+    .matches(
+      /[@$!%*?&#^()_+\-=[\]{};':"\\|,.<>/?]/,
+      "auth:form.passwordSpecialChar",
+    ),
+
+  confirmPassword: yup
+    .string()
+    .nullable()
+    .notRequired()
     .oneOf([yup.ref("password")], "auth:form.matchPassword"),
 });

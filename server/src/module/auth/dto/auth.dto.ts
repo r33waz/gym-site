@@ -12,3 +12,17 @@ export class ResendVerificationDto {
   @IsNotEmpty()
   email: string;
 }
+
+export class ForgetPassword {
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
+}
+export class ResetPassword {
+  @IsNotEmpty()
+  @Length(64, 64, { message: 'Invalid verification token format' })
+  token: string;
+
+  @IsNotEmpty()
+  password: string;
+}

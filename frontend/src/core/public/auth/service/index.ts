@@ -42,9 +42,11 @@ export const authApi = {
     apiRouteName: "/auth/resend-verification",
     actionName: "AUTH_RESEND_VERIFICATION",
     requestMethod: HTTP_METHOD.POST,
-    meta: {
-      disableSuccessToast: true,
-    },
+  },
+  forgotPasswordMail: {
+    apiRouteName: "/auth/forgot-password",
+    actionName: "AUTH_VERIFY_EMMAIL",
+    requestMethod: HTTP_METHOD.POST,
   },
 };
 
@@ -182,5 +184,24 @@ export const useResendVerification = () => {
           skipAuthRefresh: true,
         },
       }),
+    meta: {
+      disableSuccessToast: false,
+    },
+  });
+};
+export const useForgotPassword = () => {
+  return useMutation({
+    mutationKey: [authApi.forgotPasswordMail.actionName],
+    mutationFn: (payload: { email: string }) =>
+      apiRequest<BackendResponse<SuccessResponse>>({
+        apiDetails: authApi.forgotPasswordMail,
+        requestData: payload,
+        extraConfig: {
+          skipAuthRefresh: true,
+        },
+      }),
+    meta: {
+      disableSuccessToast: false,
+    },
   });
 };

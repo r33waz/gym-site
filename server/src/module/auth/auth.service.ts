@@ -1,6 +1,8 @@
 import {
   BadRequestException,
   ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -24,6 +26,7 @@ import { SwaggerAuth } from '../../shared/decorators/swagger.auth.decorator';
 import { MailService } from '../common/mail/mail.service';
 import { tokenGenerationUtils } from '../../utils/token.generation.utils';
 import { parseExpiryDuration } from '../../utils/duration.util';
+import { formatRetryAfter } from '../user/entities/date.utils';
 
 @Injectable()
 export class AuthService {
@@ -121,6 +124,33 @@ export class AuthService {
     );
   }
 
+  // use blocked verification
+  private useLockedVerification(auth: Auth): void {
+    if (auth.lockedUntil && auth.lockedUntil > new Date()) {
+      const retryAfterSeconds = Math.ceil((auth.lockedUntil.getTime() - Date.now()) / 1000);
+      const waitTime = formatRetryAfter(retryAfterSeconds);
+      throw new HttpException(
+        `Account temporarily locked due to too many attempts. Please try again after ${waitTime} seconds.`,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+  }
+
+  // progressiveUserLock
+  private async userProgressiveLock(auth: Auth): Promise<void> {
+    auth.failedAttempts += 1;
+    const todayDate = Date.now();
+    if (auth.failedAttempts >= 20) {
+      auth.lockedUntil = new Date(todayDate + 24 * 60 * 60 * 1000); // user account locked for 24 hrs
+    } else if (auth.failedAttempts >= 15) {
+      auth.lockedUntil = new Date(todayDate + 6 * 60 * 60 * 1000); // user accout locked for 6 hrs
+    } else if (auth.failedAttempts >= 5) {
+      auth.lockedUntil = new Date(todayDate + 1 * 60 * 60 * 1000); // user account locked for 1 hour
+    }
+
+    await this.authRepository.save(auth);
+  }
+
   // creating user
   async createAccount(createAuthDto: CreateAuthtDto) {
     const email = createAuthDto.email.trim().toLowerCase();
@@ -208,19 +238,32 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    // // record inactive account login
-    // if (auth.status !== AuthStatus.ACTIVE) {
-    //   await this.recordLogin(auth.id, false, ipAddress, userAgent, 'Account inactive');
-    //   throw new UnauthorizedException('Your account is not active');
-    // }
+    this.useLockedVerification(auth);
+
+    // checking if the user is locked form login or reset password
+
+    if (auth.lockedUntil && auth.lockedUntil > new Date()) {
+      const retryAfterSeconds = Math.ceil((auth.lockedUntil.getTime() - Date.now()) / 1000);
+      const waitTime = formatRetryAfter(retryAfterSeconds);
+      throw new HttpException(
+        `Account temporarily locked due to too many attempts. Please try again after ${waitTime} seconds.`,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
 
     // record the invalid password attemp
     const validPassword = await comparePassword(dto.password, auth.passwordHash);
 
     if (!validPassword) {
-      await this.recordLogin(auth.id, false, ipAddress, userAgent, 'Invalid password');
+      // Increment failedAttempts and set lockedUntil if threshold (5, 15, 20) is reached
+      await this.userProgressiveLock(auth);
       throw new UnauthorizedException('Invalid email or password');
     }
+
+    auth.failedAttempts = 0;
+    auth.lockedUntil = null;
+    auth.lastLoginAt = new Date();
+    await this.authRepository.save(auth);
 
     auth.lastLoginAt = new Date();
 
@@ -273,7 +316,6 @@ export class AuthService {
     });
   }
 
-  @SwaggerAuth()
   async logout(refreshToken: string) {
     const tokenHash = this.hashToken(refreshToken);
 
@@ -301,7 +343,7 @@ export class AuthService {
       .getOne();
 
     if (!auth || !auth.emailVerificationTokenHash) {
-      throw new BadRequestException('Invalid verification token');
+      throw new BadRequestException('Invalid email verification token');
     }
 
     if (
@@ -352,5 +394,77 @@ export class AuthService {
       `${auth?.user?.firstName} ${auth?.user?.lastName}`,
       rawToken,
     );
+  }
+
+  async forgotPassword(email: string) {
+    try {
+      const auth = await this.authRepository.findOne({
+        where: { email: email?.trim().toLocaleLowerCase() },
+        relations: { user: true },
+      });
+      if (!auth) {
+        throw new BadRequestException('User of this email doesnot exist');
+      }
+      const { rawToken, hashedToken } = tokenGenerationUtils();
+      const verificationExpiry = parseExpiryDuration(
+        this.configService.get('mail.passwordResetExpiresIn'),
+        '24h',
+      );
+
+      await this.authRepository.update(auth?.id, {
+        passwordChangeTokenHash: hashedToken,
+        passwordChangeExpiresAt: verificationExpiry.expiresAt,
+      });
+
+      this.mailService.sendForgetPasswordMail(
+        auth?.email,
+        `${auth?.user?.firstName} ${auth?.user?.lastName}`,
+        rawToken,
+      );
+    } catch (error) {}
+  }
+
+  async resetPassword(token: string, password: string) {
+    if (!token) {
+      throw new BadRequestException('Invalid verification token');
+    }
+
+    const hashedToken = tokenGenerationUtils(token);
+
+    const auth = await this.authRepository
+      .createQueryBuilder('auth')
+      .addSelect(['auth.passwordChangeTokenHash', 'auth.passwordChangeExpiresAt'])
+      .where('auth.passwordChangeTokenHash =:hashedToken', { hashedToken })
+      .getOne();
+
+    if (!auth) {
+      throw new UnauthorizedException('User of this email doesnot exist');
+    }
+
+    const validPassword = await comparePassword(password, auth.passwordHash);
+
+    if (!validPassword) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const newHashedPassword = await generatePassword(password);
+
+    if (!auth || !auth.passwordChangeTokenHash) {
+      throw new BadRequestException('Invalid password reset verification token');
+    }
+
+    if (!auth.passwordChangeExpiresAt || auth.passwordChangeExpiresAt.getTime() <= Date.now()) {
+      await this.authRepository.update(auth.id, {
+        passwordChangeExpiresAt: null,
+        passwordChangeTokenHash: null,
+        passwordHash: newHashedPassword,
+      });
+      throw new BadRequestException('Reset password token has expired');
+    }
+
+    await this.authRepository.update(auth?.id, {
+      passwordChangeExpiresAt: null,
+      passwordChangeTokenHash: null,
+    });
   }
 }

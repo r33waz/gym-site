@@ -1,8 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
-import LanguageTrans from "@/components/common/LanguageTrans";
 import { getTextByLanguage } from "@/i18n/i18n";
 import { useForm } from "react-hook-form";
 import type { LoginFormValues } from "../types";
@@ -35,28 +34,31 @@ const Login = () => {
     },
   });
 
-  const loginFormConfig: FieldConfig<LoginFormValues>[] = [
-    {
-      name: "email",
-      label: getTextByLanguage("Email", "इमेल"),
-      type: "text",
-      placeholder: getTextByLanguage(
-        "Enter your email",
-        "आफ्नो इमेल प्रविष्ट गर्नुहोस्",
-      ),
-      colSpan: 3,
-    },
-    {
-      name: "password",
-      label: getTextByLanguage("Password", "पासवर्ड"),
-      type: "password",
-      placeholder: getTextByLanguage(
-        "Enter your password",
-        "आफ्नो पासवर्ड प्रविष्ट गर्नुहोस्",
-      ),
-      colSpan: 3,
-    },
-  ];
+  const loginFormConfig: FieldConfig<LoginFormValues>[] = useMemo(
+    () => [
+      {
+        name: "email",
+        label: getTextByLanguage("Email", "इमेल"),
+        type: "text",
+        placeholder: getTextByLanguage(
+          "Enter your email",
+          "आफ्नो इमेल प्रविष्ट गर्नुहोस्",
+        ),
+        colSpan: 3,
+      },
+      {
+        name: "password",
+        label: getTextByLanguage("Password", "पासवर्ड"),
+        type: "password",
+        placeholder: getTextByLanguage(
+          "Enter your password",
+          "आफ्नो पासवर्ड प्रविष्ट गर्नुहोस्",
+        ),
+        colSpan: 3,
+      },
+    ],
+    [t],
+  );
 
   const handleLogin = async (data: LoginFormValues) => {
     setErrorMessage(null);

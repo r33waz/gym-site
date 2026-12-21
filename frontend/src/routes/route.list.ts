@@ -1,9 +1,11 @@
 export const publicRoutesPath = {
-  baseRoute:"/",
+  baseRoute: "/",
   login: "/login",
   signup: "/signup",
-  verifyEmail:"/verify-email",
+  verifyEmail: "/verify-email",
   checkEmail: "/check-email",
+  forgotPassword: "/forgot-password",
+  resetPassword: "/reset-password",
 };
 
 export const privateRoutesPath = {
