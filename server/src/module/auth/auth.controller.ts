@@ -157,7 +157,7 @@ export class AuthController {
   async resetPassword(@Body() dto: ResetPassword) {
     await this.authService.resetPassword(dto?.token, dto?.password);
     return {
-      message: 'Password updated sucessfully',
+      message: 'Password updated. Please sign in with your new password.',
     };
   }
 }

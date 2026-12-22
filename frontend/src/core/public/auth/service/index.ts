@@ -3,6 +3,7 @@ import type {
   LoginFormValues,
   RegisterPayload,
   RegisterValues,
+  ResetPasswordPayload,
 } from "../types";
 import { apiRequest } from "@/service/api.request";
 import type {
@@ -45,6 +46,11 @@ export const authApi = {
   },
   forgotPasswordMail: {
     apiRouteName: "/auth/forgot-password",
+    actionName: "AUTH_VERIFY_EMMAIL",
+    requestMethod: HTTP_METHOD.POST,
+  },
+  resetPassword: {
+    apiRouteName: "/auth/reset-password",
     actionName: "AUTH_VERIFY_EMMAIL",
     requestMethod: HTTP_METHOD.POST,
   },
@@ -195,6 +201,22 @@ export const useForgotPassword = () => {
     mutationFn: (payload: { email: string }) =>
       apiRequest<BackendResponse<SuccessResponse>>({
         apiDetails: authApi.forgotPasswordMail,
+        requestData: payload,
+        extraConfig: {
+          skipAuthRefresh: true,
+        },
+      }),
+    meta: {
+      disableSuccessToast: false,
+    },
+  });
+};
+export const useResetPassword = () => {
+  return useMutation({
+    mutationKey: [authApi.resetPassword.actionName],
+    mutationFn: (payload: ResetPasswordPayload) =>
+      apiRequest<BackendResponse<SuccessResponse>>({
+        apiDetails: authApi.resetPassword,
         requestData: payload,
         extraConfig: {
           skipAuthRefresh: true,

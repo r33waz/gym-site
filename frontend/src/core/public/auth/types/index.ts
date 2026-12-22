@@ -17,3 +17,11 @@ export type RegisterPayload = Omit<RegisterValues, "confirmPassword">;
 
 export type ForgotPasswordValues = { email: string };
 
+export type ResetPasswordFormValues = Pick<
+  RegisterValues,
+  "password" | "confirmPassword"
+>;
+
+export type ResetPasswordPayload = Pick<RegisterValues, "password"> & {
+  token: string;
+};

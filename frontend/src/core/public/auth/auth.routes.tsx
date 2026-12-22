@@ -7,7 +7,7 @@ const RegisterPage = lazy(() => import("../auth/register/register"));
 const VerifyEmail = lazy(() => import("../auth/verifyEmail/index"));
 const CheckEmail = lazy(() => import("../auth/checkEmail/index"));
 const ForgotPassword = lazy(() => import("../auth/forgetPassword/index"));
-const ResetPassword = lazy(() => import("../auth/forgetPassword/index"));
+const ResetPassword = lazy(() => import("../auth/resetPassword/index"));
 
 export const authRoutes = [
   createRoute({

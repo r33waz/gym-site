@@ -233,6 +233,7 @@ export class AuthService {
       .leftJoinAndSelect('auth.user', 'user')
       .where('LOWER(auth.email) =:userEmail', { userEmail })
       .getOne();
+    console.log('🚀 ~ AuthService ~ login ~ auth:', auth);
 
     if (!auth) {
       throw new UnauthorizedException('Invalid email or password');
@@ -260,19 +261,14 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    auth.failedAttempts = 0;
-    auth.lockedUntil = null;
-    auth.lastLoginAt = new Date();
-    await this.authRepository.save(auth);
+    await this.authRepository.update(auth?.id, {
+      failedAttempts: 0,
+      lockedUntil: null,
+      lastLoginAt: new Date(),
+    });
 
-    auth.lastLoginAt = new Date();
-
-    await this.authRepository.save(auth);
-
-    await this.recordLogin(auth.id, true, ipAddress, userAgent);
-
+    await this.recordLogin(auth?.id, true, ipAddress, userAgent);
     const token = await this.createTokens(auth, userAgent, ipAddress);
-
     return {
       token,
       message: 'Login SucessFull',
@@ -300,9 +296,9 @@ export class AuthService {
       }
 
       // Validate account.
-      if (token.userAuth.status !== AuthStatus.ACTIVE) {
-        throw new UnauthorizedException('Account is not active');
-      }
+      // if (token.userAuth.status !== AuthStatus.ACTIVE) {
+      //   throw new UnauthorizedException('Account is not active');
+      // }
 
       // Revoke old refresh token.
       token.revokedAt = new Date();
@@ -433,21 +429,13 @@ export class AuthService {
 
     const auth = await this.authRepository
       .createQueryBuilder('auth')
-      .addSelect(['auth.passwordChangeTokenHash', 'auth.passwordChangeExpiresAt'])
-      .where('auth.passwordChangeTokenHash =:hashedToken', { hashedToken })
+      .addSelect([
+        'auth.passwordChangeTokenHash',
+        'auth.passwordChangeExpiresAt',
+        'auth.passwordHash',
+      ])
+      .where('auth.passwordChangeTokenHash = :hashedToken', { hashedToken })
       .getOne();
-
-    if (!auth) {
-      throw new UnauthorizedException('User of this email doesnot exist');
-    }
-
-    const validPassword = await comparePassword(password, auth.passwordHash);
-
-    if (!validPassword) {
-      throw new UnauthorizedException('Invalid email or password');
-    }
-
-    const newHashedPassword = await generatePassword(password);
 
     if (!auth || !auth.passwordChangeTokenHash) {
       throw new BadRequestException('Invalid password reset verification token');
@@ -457,14 +445,35 @@ export class AuthService {
       await this.authRepository.update(auth.id, {
         passwordChangeExpiresAt: null,
         passwordChangeTokenHash: null,
-        passwordHash: newHashedPassword,
       });
       throw new BadRequestException('Reset password token has expired');
     }
 
-    await this.authRepository.update(auth?.id, {
-      passwordChangeExpiresAt: null,
-      passwordChangeTokenHash: null,
+    const isSamePassword = await comparePassword(password, auth.passwordHash);
+    if (isSamePassword) {
+      throw new BadRequestException('New password must be different from your current password');
+    }
+
+    const newHashedPassword = await generatePassword(password);
+
+    await this.dataSource.transaction(async (manager) => {
+      const authRepo = manager.getRepository(Auth);
+      const refreshTokenRepo = manager.getRepository(RefreshToken);
+
+      await authRepo.update(auth?.id, {
+        passwordHash: newHashedPassword,
+        passwordChangeExpiresAt: null,
+        passwordChangeTokenHash: null,
+        failedAttempts: 0,
+        lockedUntil: null,
+      });
+
+      await refreshTokenRepo.update(
+        { userAuthId: auth?.id, revokedAt: IsNull() },
+        {
+          revokedAt: null,
+        },
+      );
     });
   }
 }
