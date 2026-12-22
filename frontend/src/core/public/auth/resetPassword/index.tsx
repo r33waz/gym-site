@@ -82,6 +82,7 @@ const ResetPassword = () => {
       {
         onSuccess() {
           queryClient.clear();
+          navigate(publicRoutesPath.login);
         },
       },
     );
