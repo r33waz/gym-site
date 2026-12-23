@@ -1,26 +1,4 @@
-/**
- * ============================================================================
- * ALL ENUMS — FIELD SERVICE SAAS
- * ============================================================================
- * Single source of truth for every enum in the system.
- *
- * Naming convention:
- *   • TypeScript keys  : SCREAMING_SNAKE_CASE
- *   • String values    : SCREAMING_SNAKE_CASE
- *
- * Every enum here maps 1:1 to a PostgreSQL enum type.
- * The `enumName` + `schema` used in TypeORM entities MUST match exactly.
- * ============================================================================
- */
 
-// ============================================================================
-// AUTH SCHEMA
-// ============================================================================
-
-/**
- * Lifecycle of a user account (login identity).
- * PostgreSQL: auth.user_status
- */
 export enum UserStatus {
   ACTIVE = 'ACTIVE',
   INACTIVE = 'INACTIVE',
@@ -34,25 +12,15 @@ export enum AuthStatus {
   PENDING_VERIFICATION = 'PENDING_VERIFICATION',
 }
 
-// ============================================================================
-// APP SCHEMA — COMPANY & PEOPLE
-// ============================================================================
 
-/**
- * Lifecycle of a service company on the SaaS platform.
- * PostgreSQL: app.company_status
- */
-export enum CompanyStatus {
+export enum OrganizationStatus {
   TRIAL = 'TRIAL',
   ACTIVE = 'ACTIVE',
   SUSPENDED = 'SUSPENDED',
   CANCELLED = 'CANCELLED',
 }
 
-/**
- * Lifecycle of an employee profile inside a company.
- * PostgreSQL: app.employee_status
- */
+
 export enum EmployeeStatus {
   ACTIVE = 'ACTIVE',
   ON_LEAVE = 'ON_LEAVE',
@@ -60,14 +28,7 @@ export enum EmployeeStatus {
   TERMINATED = 'TERMINATED',
 }
 
-// ============================================================================
-// APP SCHEMA — BOOKINGS & JOBS
-// ============================================================================
 
-/**
- * Customer-side appointment (pre-work) state.
- * PostgreSQL: app.booking_status
- */
 export enum BookingStatus {
   REQUESTED = 'REQUESTED',
   QUOTED = 'QUOTED',
@@ -77,10 +38,7 @@ export enum BookingStatus {
   NO_SHOW = 'NO_SHOW',
 }
 
-/**
- * Work-order (job) operational state.
- * PostgreSQL: app.job_status
- */
+
 export enum JobStatus {
   PENDING = 'PENDING',
   ASSIGNED = 'ASSIGNED',
@@ -91,10 +49,6 @@ export enum JobStatus {
   CANCELLED = 'CANCELLED',
 }
 
-/**
- * Urgency level for bookings/jobs.
- * PostgreSQL: app.priority_level
- */
 export enum PriorityLevel {
   LOW = 'LOW',
   MEDIUM = 'MEDIUM',
@@ -102,10 +56,7 @@ export enum PriorityLevel {
   URGENT = 'URGENT',
 }
 
-/**
- * How often a booking repeats.
- * PostgreSQL: app.recurrence_type
- */
+
 export enum RecurrenceType {
   NONE = 'NONE',
   DAILY = 'DAILY',
@@ -115,14 +66,7 @@ export enum RecurrenceType {
   CUSTOM = 'CUSTOM',
 }
 
-// ============================================================================
-// APP SCHEMA — ATTENDANCE
-// ============================================================================
 
-/**
- * Daily attendance classification for an employee.
- * PostgreSQL: app.attendance_status
- */
 export enum AttendanceStatus {
   PRESENT = 'PRESENT',
   ABSENT = 'ABSENT',
@@ -132,14 +76,7 @@ export enum AttendanceStatus {
   HOLIDAY = 'HOLIDAY',
 }
 
-// ============================================================================
-// APP SCHEMA — MONEY
-// ============================================================================
 
-/**
- * Invoice lifecycle.
- * PostgreSQL: app.invoice_status
- */
 export enum InvoiceStatus {
   DRAFT = 'DRAFT',
   SENT = 'SENT',
@@ -150,10 +87,7 @@ export enum InvoiceStatus {
   CANCELLED = 'CANCELLED',
 }
 
-/**
- * Payment transaction state.
- * PostgreSQL: app.payment_status
- */
+
 export enum PaymentStatus {
   PENDING = 'PENDING',
   SUCCEEDED = 'SUCCEEDED',
@@ -161,10 +95,7 @@ export enum PaymentStatus {
   REFUNDED = 'REFUNDED',
 }
 
-/**
- * Method used for a payment.
- * PostgreSQL: app.payment_method
- */
+
 export enum PaymentMethod {
   CASH = 'CASH',
   CARD = 'CARD',
@@ -173,14 +104,7 @@ export enum PaymentMethod {
   WALLET = 'WALLET',
 }
 
-// ============================================================================
-// APP SCHEMA — NOTIFICATIONS
-// ============================================================================
 
-/**
- * Notification category. Drives template and routing.
- * PostgreSQL: app.notification_type
- */
 export enum NotificationType {
   BOOKING = 'BOOKING',
   JOB = 'JOB',
@@ -191,10 +115,7 @@ export enum NotificationType {
   MESSAGE = 'MESSAGE',
 }
 
-/**
- * Delivery channel for a notification.
- * PostgreSQL: app.notification_channel
- */
+
 export enum NotificationChannel {
   IN_APP = 'IN_APP',
   EMAIL = 'EMAIL',
@@ -203,14 +124,7 @@ export enum NotificationChannel {
   WHATSAPP = 'WHATSAPP',
 }
 
-// ============================================================================
-// APP SCHEMA — REVIEWS
-// ============================================================================
 
-/**
- * Moderation state of a customer review.
- * PostgreSQL: app.review_status
- */
 export enum ReviewStatus {
   PENDING = 'PENDING',
   PUBLISHED = 'PUBLISHED',
@@ -218,14 +132,7 @@ export enum ReviewStatus {
   FLAGGED = 'FLAGGED',
 }
 
-// ============================================================================
-// APP SCHEMA — SAAS PLATFORM
-// ============================================================================
 
-/**
- * SaaS subscription lifecycle.
- * PostgreSQL: app.subscription_status
- */
 export enum SubscriptionStatus {
   TRIALING = 'TRIALING',
   ACTIVE = 'ACTIVE',
@@ -241,9 +148,6 @@ export enum PermissionAction {
   DELETE = 'DELETE',
 }
 
-// ============================================================================
-// ENUM HELPERS
-// ============================================================================
 
 export function enumValues<T extends Record<string, string>>(enumObj: T): string[] {
   return Object.values(enumObj);
@@ -255,3 +159,4 @@ export function isEnumValue<T extends Record<string, string>>(
 ): value is T[keyof T] {
   return typeof value === 'string' && Object.values(enumObj).includes(value);
 }
+

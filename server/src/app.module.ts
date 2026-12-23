@@ -13,6 +13,9 @@ import { RedisModule } from './module/common/redis/redis.module';
 import configuration from './constant/configuration';
 import { HealthController } from './module/common/health/health.controller';
 import { MailModule } from './module/common/mail/mail.module';
+import { OrganizationModule } from './module/organization/organization.module';
+import { OrganizationMembersModule } from './module/organization-members/organization-members.module';
+import { LocationModule } from './module/common/location/location.module';
 
 @Module({
   imports: [
@@ -50,6 +53,9 @@ import { MailModule } from './module/common/mail/mail.module';
     UserModule,
     RedisModule,
     MailModule,
+    OrganizationModule,
+    OrganizationMembersModule,
+    LocationModule,
   ],
 
   controllers: [HealthController],

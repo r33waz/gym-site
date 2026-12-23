@@ -24,7 +24,8 @@
     "migration:revert": "typeorm-ts-node-commonjs migration:revert --data-source ./src/config/database/database.config.ts",
     "migration:run:prod": "typeorm migration:run --data-source dist/config/database/database.config.js",
     "migration:show:prod": "typeorm migration:show --data-source dist/config/database/database.config.js",
-    "start:render": "pnpm migration:run:prod && pnpm start:prod"
+    "start:render": "pnpm migration:run:prod && pnpm start:prod",
+     "seed:location": "pnpm exec ts-node src/scripts/seed-location.ts"
   },
   "dependencies": {
     "@nestjs-modules/mailer": "^4.0.0",
