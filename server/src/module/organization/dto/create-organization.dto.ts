@@ -1,1 +1,13 @@
-export class CreateOrganizationDto {}
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+
+export class CreateOrganizationDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
+  orgEnglishName: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
+  orgNepaliName: string;
+}
