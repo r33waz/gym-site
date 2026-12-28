@@ -17,6 +17,7 @@ import { OrganizationModule } from './module/organization/organization.module';
 import { OrganizationMembersModule } from './module/organization-members/organization-members.module';
 import { LocationModule } from './module/common/location/location.module';
 import { AddressModule } from './module/common/address/address.module';
+import { RolesModule } from './module/roles/roles.module';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { AddressModule } from './module/common/address/address.module';
     OrganizationMembersModule,
     LocationModule,
     AddressModule,
+    RolesModule,
   ],
 
   controllers: [HealthController],

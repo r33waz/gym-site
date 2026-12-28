@@ -1,9 +1,8 @@
 import { Column, Entity, Index, JoinColumn, OneToOne } from 'typeorm';
 import { BaseEntity } from '../../../shared/entity/baseEntity';
-import { AuthStatus } from '../../../constant/enum/common.enum';
+import { AuthStatus } from '../../../constant/enum/auth.enum';
 import { User } from '../../user/entities/user.entity';
 @Entity({ name: 'auth', schema: 'public' })
-@Index('IDX_users_email', ['email'])
 export class Auth extends BaseEntity {
   @Column({
     type: 'varchar',

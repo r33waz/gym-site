@@ -15,6 +15,7 @@ import { District } from '../common/location/entities/district.entity';
 import { Municipality } from '../common/location/entities/municipality.entity';
 import { Ward } from '../common/location/entities/ward.entity';
 import { Address } from '../common/address/entities/address.entity';
+import { generatePassword } from '../../utils/password.utils';
 
 @Injectable()
 export class OrganizationService {
@@ -52,12 +53,12 @@ export class OrganizationService {
         throw new NotFoundException('Province not found');
       }
 
-const district = await districtRepo.findOne({
-  where: { id: createOrganizationDto.districtId },
-  relations: {
-    province: true,
-  },
-});
+      const district = await districtRepo.findOne({
+        where: { id: createOrganizationDto.districtId },
+        relations: {
+          province: true,
+        },
+      });
 
       if (!district) {
         throw new NotFoundException('District not found');
@@ -128,11 +129,11 @@ const district = await districtRepo.findOne({
 
       await userRepo.save(user);
 
-      const organizationPassword = await generatePassword
-      
+      const organizationTempPassword = await generatePassword('Admin@123');
+
       const auth = await authRepo.create({
         email: createOrganizationDto.email,
-        passwordHash
+        passwordHash: organizationTempPassword,
         user: user,
       });
 

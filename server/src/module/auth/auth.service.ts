@@ -16,7 +16,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Auth } from './entities/auth.entity';
 import { comparePassword, generatePassword } from '../../utils/password.utils';
 import { User } from '../user/entities/user.entity';
-import { AuthStatus } from '../../constant/enum/common.enum';
+import { AuthStatus } from '../../constant/enum/auth.enum';
 import { LoginDto } from './dto/login.dto';
 import { RefreshToken } from './entities/refresh-token.entity';
 import { LoginHistory } from './entities/login-history.entity';
@@ -26,7 +26,7 @@ import { SwaggerAuth } from '../../shared/decorators/swagger.auth.decorator';
 import { MailService } from '../common/mail/mail.service';
 import { tokenGenerationUtils } from '../../utils/token.generation.utils';
 import { parseExpiryDuration } from '../../utils/duration.util';
-import { formatRetryAfter } from '../user/entities/date.utils';
+import { formatRetryAfter } from '../../utils/date.utils';
 
 @Injectable()
 export class AuthService {

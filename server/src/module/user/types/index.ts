@@ -1,4 +1,4 @@
-import { UserStatus } from '../../../constant/enum/common.enum';
+import { UserStatus } from '../../../constant/enum/user.enum';
 
 export interface UserFilter {
   search?: string;

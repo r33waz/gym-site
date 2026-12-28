@@ -5,7 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Auth } from '../entities/auth.entity';
 import { Repository } from 'typeorm';
-import { AuthStatus } from '../../../constant/enum/common.enum';
+import { AuthStatus } from '../../../constant/enum/auth.enum';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy,"jwt") {

@@ -1,7 +1,7 @@
 import { IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 import { Type } from 'class-transformer';
-import { UserStatus } from '../../../constant/enum/common.enum';
+import { UserStatus } from '../../../constant/enum/user.enum';
 
 export class QueryUserDto {
   @IsOptional()
