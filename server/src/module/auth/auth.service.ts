@@ -233,7 +233,7 @@ export class AuthService {
       .leftJoinAndSelect('auth.user', 'user')
       .where('LOWER(auth.email) =:userEmail', { userEmail })
       .getOne();
-    console.log('🚀 ~ AuthService ~ login ~ auth:', auth);
+    console.log("🚀 ~ AuthService ~ login ~ auth:", auth)
 
     if (!auth) {
       throw new UnauthorizedException('Invalid email or password');

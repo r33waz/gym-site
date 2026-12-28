@@ -1,7 +1,8 @@
-import { Column, Entity, Index, OneToOne } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany, OneToOne } from 'typeorm';
 import { UserStatus } from '../../../constant/enum/common.enum';
 import { Auth } from '../../auth/entities/auth.entity';
 import { BaseEntity } from '../../../shared/entity/baseEntity';
+import { Organization } from '../../organization/entities/organization.entity';
 @Entity({ name: 'user', schema: 'public' })
 @Index('IDX_users_first_name', ['firstName'])
 @Index('IDX_users_last_name', ['lastName'])
@@ -43,4 +44,11 @@ export class User extends BaseEntity {
 
   @OneToOne(() => Auth, (auth) => auth.user)
   auth: Auth;
+
+  @ManyToOne(() => Organization, (organization) => organization.users, {
+    nullable: true,
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'organization_id' })
+  organization: Organization | null;
 }

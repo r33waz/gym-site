@@ -7,9 +7,9 @@ import { UpdateOrganizationDto } from './dto/update-organization.dto';
 export class OrganizationController {
   constructor(private readonly organizationService: OrganizationService) {}
 
-  @Post()
+  @Post('/create')
   create(@Body() createOrganizationDto: CreateOrganizationDto) {
-    return this.organizationService.create(createOrganizationDto);
+    return this.organizationService.createOrganization(createOrganizationDto);
   }
 
   @Get()

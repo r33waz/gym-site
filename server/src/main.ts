@@ -9,6 +9,7 @@ import { ResponseTransformInterceptor } from './common/interceptor/transform.int
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ACCESS_COOKIE } from './module/auth/utils/auth-cookie.config';
 
+
 async function bootstrap() {
   const isProd = process.env.NODE_ENV === 'production';
   const app = await NestFactory.create(AppModule, {
@@ -86,6 +87,9 @@ async function bootstrap() {
   await app.listen(port);
 
   console.log(`Application is running on: http://localhost:${port}`);
+
+
+
 }
 
 bootstrap();
