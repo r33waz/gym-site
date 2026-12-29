@@ -4,7 +4,7 @@ import {
 } from 'node:crypto';
 
 const SALT_ROUNDS = 12;
-const ALPHABET ='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*()_+<>';
+const ALPHABET ='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*()_+';
 
 //  hash password
 export const generatePassword = async (password: string): Promise<string> => {

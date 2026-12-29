@@ -19,12 +19,14 @@ import { generatePassword, generateRamdomPassword } from '../../utils/password.u
 import { tokenGenerationUtils } from '../../utils/token.generation.utils';
 import { parseExpiryDuration } from '../../utils/duration.util';
 import { ConfigService } from '@nestjs/config';
+import { MailService } from '../common/mail/mail.service';
 
 @Injectable()
 export class OrganizationService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly configService: ConfigService,
+    private readonly mailService: MailService,
   ) {}
   async createOrganization(createOrganizationDto: CreateOrganizationDto) {
     return this.dataSource.transaction(async (manager) => {
@@ -154,6 +156,14 @@ export class OrganizationService {
       });
 
       await authRepo.save(auth);
+
+      this.mailService.sendOrganizationWelComeEmail(
+        createOrganizationDto?.email,
+        createOrganizationDto.orgEnglishName,
+        rawToken,
+        organiationRandomPasword,
+        createOrganizationDto.email,
+      );
 
       return {
         message: 'Organization created successfully.',

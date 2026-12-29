@@ -53,10 +53,16 @@ export class MailService {
 
       await this.sendViaResend({
         to,
-        subject: 'Temp',
-        html: organizationWelcomeMail(organizationName,email,tempPassword, resetPasswordUrl,loginUrl),
+        subject: 'Welcome to FitNexus! Your Organization Account Is Ready',
+        html: organizationWelcomeMail(
+          organizationName,
+          loginUrl,
+          email,
+          tempPassword,
+          resetPasswordUrl,
+        ),
       });
-      this.logger.log(`Welcome email sent to ${to}`);
+      this.logger.log(`Organization Welcome email sent to ${to}`);
     } catch (error) {
       this.logger.error('Error sending welcome email', error);
     }
@@ -74,7 +80,7 @@ export class MailService {
     const from = this.config.getOrThrow<string>('mail.mailFrom');
 
     const { data, error } = await this.resend.emails.send({
-      from: `FitNexus <${from}>`,
+      from,
       to: [to],
       subject,
       html,
