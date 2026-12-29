@@ -1,7 +1,7 @@
 import { Global, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
-import { forgotPasswordTemplate, welcomeTemplate } from '../../../common/mail/mail.templates';
+import { forgotPasswordTemplate, organizationWelcomeMail, welcomeTemplate } from '../../../common/mail/mail.templates';
 
 @Global()
 @Injectable()
@@ -38,6 +38,23 @@ export class MailService {
         to,
         subject: 'Password reset request',
         html: forgotPasswordTemplate(name, verifyUrl),
+      });
+      this.logger.log(`Welcome email sent to ${to}`);
+    } catch (error) {
+      this.logger.error('Error sending welcome email', error);
+    }
+  }
+
+    async sendOrganizationWelComeEmail(to: string, organizationName: string, token: string ,tempPassword:string , email:string): Promise<void> {
+    try {
+      const frontendUrl = this.config.get<string>('app.frontendUrl');
+      const resetPasswordUrl = `${frontendUrl}/reset-password?token=${token}`;
+      const loginUrl = `${frontendUrl}/login`;
+
+      await this.sendViaResend({
+        to,
+        subject: 'Temp',
+        html: organizationWelcomeMail(organizationName,email,tempPassword, resetPasswordUrl,loginUrl),
       });
       this.logger.log(`Welcome email sent to ${to}`);
     } catch (error) {

@@ -15,11 +15,17 @@ import { District } from '../common/location/entities/district.entity';
 import { Municipality } from '../common/location/entities/municipality.entity';
 import { Ward } from '../common/location/entities/ward.entity';
 import { Address } from '../common/address/entities/address.entity';
-import { generatePassword } from '../../utils/password.utils';
+import { generatePassword, generateRamdomPassword } from '../../utils/password.utils';
+import { tokenGenerationUtils } from '../../utils/token.generation.utils';
+import { parseExpiryDuration } from '../../utils/duration.util';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class OrganizationService {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly configService: ConfigService,
+  ) {}
   async createOrganization(createOrganizationDto: CreateOrganizationDto) {
     return this.dataSource.transaction(async (manager) => {
       const organizationRepo = manager.getRepository(Organization);
@@ -129,11 +135,21 @@ export class OrganizationService {
 
       await userRepo.save(user);
 
-      const organizationTempPassword = await generatePassword('Admin@123');
+      const organiationRandomPasword = generateRamdomPassword(16);
+
+      const organizationTempPassword = await generatePassword(organiationRandomPasword);
+
+      const { rawToken, hashedToken } = tokenGenerationUtils();
+      const verificationExpiry = parseExpiryDuration(
+        this.configService.get('mail.passwordResetExpiresIn'),
+        '24h',
+      );
 
       const auth = await authRepo.create({
         email: createOrganizationDto.email,
         passwordHash: organizationTempPassword,
+        passwordChangeTokenHash: hashedToken,
+        passwordChangeExpiresAt: verificationExpiry.expiresAt,
         user: user,
       });
 

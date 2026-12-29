@@ -51,3 +51,54 @@ export const forgotPasswordTemplate = (name: string, resetUrl: string) =>
       Reset Password
     </a>
   `);
+export const organizationWelcomeMail = (
+  organizationName: string,
+  loginUrl: string,
+  email: string,
+  tempPassword: string,
+  resetPasswordUrl:string
+) =>
+  layout(`
+   <h2 style="margin: 0 0 12px; font-size: 22px; font-weight: 600; color: #1a0e0c;">
+  Welcome to FitNexus!
+</h2>
+
+<p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #6e5f5d;">
+  Hello <strong>${organizationName}</strong>,
+  <br /><br />
+  Your organization has been successfully registered on FitNexus.
+  An administrator account has been created for your organization.
+  Use the credentials below to access your dashboard.
+</p>
+
+<div style="background-color: #ffeddb; border: 1px solid #ebe4e3; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+  <p style="margin: 0 0 12px; font-size: 15px; font-weight: 600; color: #1a0e0c;">
+    Your Login Credentials
+  </p>
+
+  <p style="margin: 0 0 8px; font-size: 14px; color: #6e5f5d;">
+    Email: <strong style="color: #1a0e0c;">${email}</strong>
+  </p>
+
+  <p style="margin: 0; font-size: 14px; color: #6e5f5d;">
+    Temporary Password: <strong style="color: #1a0e0c;">${tempPassword}</strong>
+  </p>
+</div>
+
+<a href="${loginUrl}" style="display: inline-block; background-color: #d16400; color: #ffffff; font-weight: 600; font-size: 14px; padding: 12px 22px; text-decoration: none; border-radius: 8px;">
+  Access Your Dashboard
+</a>
+
+<p style="margin: 20px 0 10px; font-size: 14px; line-height: 1.6; color: #6e5f5d;">
+  For security reasons, please reset your temporary password before accessing your account.
+</p>
+
+<a href="${resetPasswordUrl}" style="display: inline-block; background-color: #181211; color: #ffffff; font-weight: 600; font-size: 14px; padding: 12px 22px; text-decoration: none; border-radius: 8px;">
+  Reset Your Password
+</a>
+
+<p style="margin: 20px 0 0; font-size: 13px; line-height: 1.6; color: #6e5f5d;">
+  <strong style="color: #1a0e0c;">Security Notice:</strong>
+  Your password reset link is valid for 5 minutes. Do not share your credentials or reset link with anyone.
+</p>
+  `);
