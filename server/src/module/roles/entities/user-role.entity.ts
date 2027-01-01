@@ -17,6 +17,7 @@ export class UserRole extends BaseEntity {
     nullable: false,
     onDelete: 'RESTRICT',
   })
+  
   @JoinColumn({ name: 'role_id' })
   role: Role;
 
